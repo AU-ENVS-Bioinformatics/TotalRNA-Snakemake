@@ -72,7 +72,7 @@ def rna_outputs(
 
     rna_config = config["RNA_classification"]
 
-    print(f"[RNA classification] method={rna_config['method']}, refinement={rna_config['refinement']}")
+    print(f"\t[RNA classification] method={rna_config['method']}, refinement={rna_config['refinement']}")
 
     outputs: List[str] = filtered_outputs(
         results_dir,

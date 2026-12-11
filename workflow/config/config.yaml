@@ -2,10 +2,10 @@
 # Relative module config paths are resolved from the directory containing this file.
 
 # Input samplesheet
-samples_file: /data/rasmus/TotalRNA-Snakemake/dataset/samplesheet_v3.tsv
+samples_file: /data/rasmus/TotalRNA-Snakemake/dataset/samplesheet_1mill.tsv
 
 # Root directory for results
-shared_results_dir: /data/rasmus/Dev/SnakeResDev
+shared_results_dir: /data/rasmus/Dev/SnakeResOneMill
 
 # Optional module completion targets
 modules:

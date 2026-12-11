@@ -391,10 +391,10 @@ ASSEMBLY_POSTPROCESSING_TARGETS = assembly_postprocessing_targets(config)
 
 ASSEMBLY_POSTPROCESSING_TARGET_PATTERN = "(?:" + "|".join(re.escape(target) for target in ASSEMBLY_POSTPROCESSING_TARGETS) + ")"
 
-print(f"Co-assembly enabled: {COASSEMBLY_ENABLED}")
-print(f"Co-assembly methods: {COASSEMBLY_METHOD_BY_TARGET}")
-print(f"Sample-specific assembly enabled: {SAMPLE_ASSEMBLY_ENABLED}")
-print(f"Postprocessing targets: {ASSEMBLY_POSTPROCESSING_TARGETS}")
+print(f"\t[Assembly] Co-assembly enabled: {COASSEMBLY_ENABLED}")
+print(f"\t[Assembly] Co-assembly methods: {COASSEMBLY_METHOD_BY_TARGET}")
+print(f"\t[Assembly] Sample-specific assembly enabled: {SAMPLE_ASSEMBLY_ENABLED}")
+print(f"\t[Assembly] Postprocessing targets: {ASSEMBLY_POSTPROCESSING_TARGETS}")
 
 # --------------------------
 # Rules
