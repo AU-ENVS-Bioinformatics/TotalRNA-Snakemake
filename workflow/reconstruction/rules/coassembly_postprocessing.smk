@@ -11,12 +11,25 @@ rule assembly_length_filter:
     message:
         "[SeqKit] Length filtering {wildcards.assembly}/{wildcards.target}"
     input:
-        transcripts=lambda wc: assembly_postprocessing_input(wc, results_dir=RESULTS_DIR, config=config)
+        transcripts=lambda wc: assembly_postprocessing_input(
+            wc,
+            results_dir=RESULTS_DIR,
+            config=config,
+        )
     output:
-        filtered=f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/postprocessing/{{target}}_length_filtered.fasta"
+        filtered=(
+            f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/postprocessing/"
+            "{target}_length_filtered.fasta"
+        )
     params:
-        minlength=lambda wc: config["reconstruction"]["coassembly_postprocessing"][wc.target]["minlength"],
-        maxlength=lambda wc: str(config["reconstruction"]["coassembly_postprocessing"][wc.target]["maxlength"])
+        minlength=lambda wc: (
+            config["reconstruction"]["coassembly_postprocessing"]
+            [wc.target]["minlength"]
+        ),
+        maxlength=lambda wc: str(
+            config["reconstruction"]["coassembly_postprocessing"]
+            [wc.target]["maxlength"]
+        )
     log:
         stdout=f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/logs/{{target}}_length_filter.log"
     threads:
@@ -25,7 +38,7 @@ rule assembly_length_filter:
         r"""
         set -euo pipefail
 
-        mkdir -p $(dirname {output.filtered}) $(dirname {log.stdout})
+        mkdir -p "$(dirname "{output.filtered}")" "$(dirname "{log.stdout}")"
 
         length_options=(--min-len {params.minlength})
 
@@ -34,11 +47,12 @@ rule assembly_length_filter:
         fi
 
         seqkit seq \
+            --remove-gaps \
             --threads {threads} \
             "${{length_options[@]}}" \
-            {input.transcripts} \
-            > {output.filtered} \
-            2> {log.stdout}
+            "{input.transcripts}" \
+            > "{output.filtered}" \
+            2> "{log.stdout}"
         """
 
 
@@ -55,14 +69,31 @@ rule assembly_dereplication:
     message:
         "[VSEARCH] Exact dereplication of {wildcards.assembly}/{wildcards.target}"
     input:
-        fasta=f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/postprocessing/{{target}}_length_filtered.fasta"
+        fasta=(
+            f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/postprocessing/"
+            "{target}_length_filtered.fasta"
+        )
     output:
-        fasta=f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/postprocessing/{{target}}_dereplicated.fasta",
-        uc=f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/postprocessing/{{target}}_dereplicated.uc"
+        fasta=(
+            f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/postprocessing/"
+            "{target}_dereplicated.fasta"
+        ),
+        uc=(
+            f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/postprocessing/"
+            "{target}_dereplicated.uc"
+        )
     params:
-        minlength=lambda wc: config["reconstruction"]["coassembly_postprocessing"][wc.target]["minlength"],
-        maxlength=lambda wc: config["reconstruction"]["coassembly_postprocessing"][wc.target].get("maxlength") or 2147481646,
-        options=config["reconstruction"]["coassembly_postprocessing"].get("dereplicate_options", "")
+        minlength=lambda wc: (
+            config["reconstruction"]["coassembly_postprocessing"]
+            [wc.target]["minlength"]
+        ),
+        maxlength=lambda wc: (
+            config["reconstruction"]["coassembly_postprocessing"]
+            [wc.target].get("maxlength") or 2147481646
+        ),
+        options=config["reconstruction"]["coassembly_postprocessing"].get(
+            "dereplicate_options", ""
+        )
     log:
         stdout=f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/logs/{{target}}_dereplication.log"
     threads:
@@ -71,65 +102,25 @@ rule assembly_dereplication:
         r"""
         set -euo pipefail
 
-        mkdir -p $(dirname {output.fasta}) $(dirname {log.stdout})
+        mkdir -p "$(dirname "{output.fasta}")" "$(dirname "{log.stdout}")"
 
-        if [ ! -s {input.fasta} ]; then
-            : > {output.fasta}
-            : > {output.uc}
-            printf 'No contigs passed length filtering.\n' > {log.stdout}
+        if [[ ! -s "{input.fasta}" ]]; then
+            : > "{output.fasta}"
+            : > "{output.uc}"
+            printf 'No contigs passed length filtering.\n' > "{log.stdout}"
         else
             vsearch \
-                --derep_fulllength {input.fasta} \
-                --output {output.fasta} \
-                --uc {output.uc} \
+                --derep_fulllength "{input.fasta}" \
+                --output "{output.fasta}" \
+                --uc "{output.uc}" \
                 --minseqlength {params.minlength} \
                 --maxseqlength {params.maxlength} \
                 {params.options} \
-                > {log.stdout} 2>&1
+                > "{log.stdout}" 2>&1
         fi
         """
 
 
-################################################################################
-# ASSEMBLY RFAM SEARCH
-################################################################################
-
-rule assembly_cmsearch:
-    conda:
-        "../envs/infernal.yaml"
-    wildcard_constraints:
-        assembly="coassembly|cross_assembly",
-        target=ASSEMBLY_POSTPROCESSING_TARGET_PATTERN
-    message:
-        "[Infernal] Searching {wildcards.assembly}/{wildcards.target} against Rfam"
-    input:
-        fasta=f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/postprocessing/{{target}}_dereplicated.fasta"
-    output:
-        tblout=f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/postprocessing/{{target}}_rfam_hits.tbl"
-    params:
-        database=lambda wc: config["reconstruction"]["coassembly_postprocessing"][wc.target]["rfam_database"],
-        options=config["reconstruction"]["coassembly_postprocessing"]["cmsearch"].get("options", "--cut_ga")
-    log:
-        stdout=f"{ASSEMBLY_DIR}/{{assembly}}/{{target}}/logs/{{target}}_cmsearch.log"
-    threads:
-        config["reconstruction"]["coassembly_postprocessing"]["cmsearch"].get("threads", 16)
-    shell:
-        r"""
-        set -euo pipefail
-
-        mkdir -p $(dirname {output.tblout}) $(dirname {log.stdout})
-
-        if [ ! -s {input.fasta} ]; then
-            printf '# No sequences available for Rfam screening.\n' > {output.tblout}
-            printf 'Skipping cmsearch: input FASTA is empty.\n' > {log.stdout}
-        else
-            cmsearch \
-                --cpu {threads} \
-                --noali \
-                {params.options} \
-                --tblout {output.tblout} \
-                {params.database} \
-                {input.fasta} \
-                > {log.stdout} 2>&1
-        fi
-        """
+# The old single-job assembly_cmsearch rule was moved to
+# assembly_cmsearch.smk. Include that file from the top-level Snakefile,
+# next to this file's include. The merged *_rfam_hits.tbl output path is kept.

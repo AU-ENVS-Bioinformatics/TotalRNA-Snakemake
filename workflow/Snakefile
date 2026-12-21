@@ -322,40 +322,43 @@ from targets.reconstruction import reconstruction_outputs
 # Validate configuration
 # --------------------------
 
-non_rrna_method = config["reconstruction"].get("non_rRNA_method", "rnaspades")
-if non_rrna_method not in ("rnaspades", "trinity"):
-    raise ValueError(
-        f"reconstruction.non_rRNA_method must be 'rnaspades' or 'trinity'. Got {non_rrna_method!r}."
-    )
-
 validate_reconstruction_config(config)
 
 # --------------------------
-# Assembly switches
+# Assembly scopes
 # --------------------------
 
 ASSEMBLY_REFINEMENT = config["reconstruction"].get("refinement", "coassembly")
 
-COASSEMBLY_ENABLED = ASSEMBLY_REFINEMENT in {"coassembly", "both", "all"}
-SAMPLE_ASSEMBLY_ENABLED = ASSEMBLY_REFINEMENT in {"samples", "both", "all"}
+COASSEMBLY_SCOPE_ENABLED = ASSEMBLY_REFINEMENT in {
+    "coassembly",
+    "both",
+    "all",
+}
+
+SAMPLE_ASSEMBLY_SCOPE_ENABLED = ASSEMBLY_REFINEMENT in {
+    "samples",
+    "both",
+    "all",
+}
 
 # --------------------------
 # Co-assembly targets and methods
 # --------------------------
 
-COASSEMBLY_TARGETS = coassembly_targets(config)
-
-if "non_rRNA" not in COASSEMBLY_TARGETS:
-    raise ValueError(
-        "Assembly-based functional profiling requires non_rRNA in reconstruction.coassembly_targets."
-    )
+if COASSEMBLY_SCOPE_ENABLED:
+    COASSEMBLY_TARGETS = coassembly_targets(config)
+else:
+    COASSEMBLY_TARGETS = []
 
 COASSEMBLY_METHOD_BY_TARGET = {
     target: coassembly_method(config, target)
     for target in COASSEMBLY_TARGETS
 }
 
-CROSS_SAMPLE_TARGET_PATTERN = "|".join(re.escape(target) for target in COASSEMBLY_TARGETS)
+CROSS_SAMPLE_TARGET_PATTERN = "|".join(
+    re.escape(target) for target in COASSEMBLY_TARGETS
+)
 
 COASSEMBLY_TARGETS_BY_METHOD = {}
 
@@ -367,13 +370,26 @@ COASSEMBLY_TARGET_PATTERNS = {
     for method, targets in COASSEMBLY_TARGETS_BY_METHOD.items()
 }
 
+COASSEMBLY_ENABLED = (
+    COASSEMBLY_SCOPE_ENABLED
+    and bool(COASSEMBLY_TARGETS)
+)
+
 # --------------------------
 # Sample-specific assembly targets
 # --------------------------
 
 SAMPLE_RECONSTRUCTION_TARGETS = sample_reconstruction_targets(config)
 
-SAMPLE_TARGET_PATTERN = "|".join(re.escape(target) for target in SAMPLE_RECONSTRUCTION_TARGETS)
+SAMPLE_TARGET_PATTERN = "|".join(
+    re.escape(target)
+    for target in SAMPLE_RECONSTRUCTION_TARGETS
+)
+
+SAMPLE_ASSEMBLY_ENABLED = (
+    SAMPLE_ASSEMBLY_SCOPE_ENABLED
+    and bool(SAMPLE_RECONSTRUCTION_TARGETS)
+)
 
 # --------------------------
 # Concatenation of sample assemblies
@@ -381,7 +397,10 @@ SAMPLE_TARGET_PATTERN = "|".join(re.escape(target) for target in SAMPLE_RECONSTR
 
 CONCATENATION_TARGETS = concatenation_targets(config)
 
-CONCATENATION_TARGET_PATTERN = "|".join(re.escape(target) for target in CONCATENATION_TARGETS)
+CONCATENATION_TARGET_PATTERN = "|".join(
+    re.escape(target)
+    for target in CONCATENATION_TARGETS
+)
 
 # --------------------------
 # Shared assembly postprocessing
@@ -389,12 +408,29 @@ CONCATENATION_TARGET_PATTERN = "|".join(re.escape(target) for target in CONCATEN
 
 ASSEMBLY_POSTPROCESSING_TARGETS = assembly_postprocessing_targets(config)
 
-ASSEMBLY_POSTPROCESSING_TARGET_PATTERN = "(?:" + "|".join(re.escape(target) for target in ASSEMBLY_POSTPROCESSING_TARGETS) + ")"
+ASSEMBLY_POSTPROCESSING_TARGET_PATTERN = (
+    "(?:"
+    + "|".join(
+        re.escape(target)
+        for target in ASSEMBLY_POSTPROCESSING_TARGETS
+    )
+    + ")"
+)
 
 print(f"\t[Assembly] Co-assembly enabled: {COASSEMBLY_ENABLED}")
 print(f"\t[Assembly] Co-assembly methods: {COASSEMBLY_METHOD_BY_TARGET}")
-print(f"\t[Assembly] Sample-specific assembly enabled: {SAMPLE_ASSEMBLY_ENABLED}")
-print(f"\t[Assembly] Postprocessing targets: {ASSEMBLY_POSTPROCESSING_TARGETS}")
+print(
+    f"\t[Assembly] Sample-specific assembly enabled: "
+    f"{SAMPLE_ASSEMBLY_ENABLED}"
+)
+print(
+    f"\t[Assembly] Sample-specific targets: "
+    f"{SAMPLE_RECONSTRUCTION_TARGETS}"
+)
+print(
+    f"\t[Assembly] Postprocessing targets: "
+    f"{ASSEMBLY_POSTPROCESSING_TARGETS}"
+)
 
 # --------------------------
 # Rules
@@ -426,13 +462,17 @@ if SAMPLE_ASSEMBLY_ENABLED:
         include: "reconstruction/rules/itsx.smk"
         include: "reconstruction/rules/itsx_postprocessing.smk"
 
-# Shared postprocessing.
-if COASSEMBLY_ENABLED or SAMPLE_ASSEMBLY_ENABLED:
+# Shared postprocessing. ITS-only sample workflows do not use these rules.
+if ASSEMBLY_POSTPROCESSING_TARGETS:
     include: "reconstruction/rules/coassembly_postprocessing.smk"
+    include: "reconstruction/rules/assembly_cmsearch.smk"
 
-    if SAMPLE_ASSEMBLY_ENABLED or "SSU" in COASSEMBLY_TARGETS:
+    if (
+        "SSU" in COASSEMBLY_TARGETS
+        or "SSU" in SAMPLE_RECONSTRUCTION_TARGETS
+    ):
         include: "reconstruction/rules/ssu_postprocessing.smk"
-    
+
 # --------------------------
 # Module completion target
 # --------------------------
@@ -569,9 +609,14 @@ if MODULES.get("taxonomy", False):
 
 if MODULES.get("phylogeny", False):
 
-    if not SAMPLE_ASSEMBLY_ENABLED:
+    if (
+        not SAMPLE_ASSEMBLY_ENABLED
+        or "SSU" not in SAMPLE_RECONSTRUCTION_TARGETS
+    ):
         raise ValueError(
-            "Phylogeny requires reconstruction.refinement to be samples, both, or all."
+            "Phylogeny requires sample-specific SSU assembly. Enable the "
+            "rRNA group and include SSU in reconstruction.targets, with "
+            "reconstruction.refinement set to samples, both, or all."
         )
     load_module_config("phylogeny")
 
@@ -767,7 +812,15 @@ if MODULES.get("functional_profiling", False):
 
     if ASSEMBLY_BASED_ENABLED and not COASSEMBLY_ENABLED:
         raise ValueError(
-            "Assembly-based functional profiling requires reconstruction.refinement to be coassembly, both, or all."
+            "Assembly-based functional profiling requires reconstruction.refinement "
+            "to be coassembly, both, or all."
+        )
+
+    if ASSEMBLY_BASED_ENABLED and "non_rRNA" not in COASSEMBLY_TARGETS:
+        raise ValueError(
+            "Assembly-based functional profiling requires "
+            "reconstruction.run.non_rRNA to be true and non_rRNA to be "
+            "included in reconstruction.coassembly_targets."
         )
 
     SALMON_REFERENCE_PATTERN = "|".join(SALMON_REFERENCES)

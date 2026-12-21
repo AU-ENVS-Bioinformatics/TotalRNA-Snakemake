@@ -6,6 +6,7 @@ from utils.reconstruction import (
     validate_reconstruction_config,
     coassembly_targets,
     coassembly_fasta,
+    sample_reconstruction_targets,
 )
 
 
@@ -14,104 +15,107 @@ def reconstruction_outputs(
     samples: List[str],
     config: dict,
 ) -> List[str]:
-    """Return one main output per reconstruction rule."""
+    """Return one main output per enabled reconstruction rule."""
 
     validate_reconstruction_config(config)
 
-    assembly_refinement = config["reconstruction"].get("refinement", "coassembly")
-    secondary_method = config["RNA_classification"].get("secondary_method", "none")
+    reconstruction = config["reconstruction"]
+    assembly_refinement = reconstruction.get("refinement", "coassembly")
 
     outputs: List[str] = []
 
-    # Co-assemblies and postprocessing.
+    # Co-assemblies and their postprocessing.
     if assembly_refinement in {"coassembly", "both", "all"}:
         targets = coassembly_targets(config)
 
-        # Assemblies.
         outputs += [
-            coassembly_fasta(results_dir=results_dir, config=config, target=target)
+            coassembly_fasta(
+                results_dir=results_dir,
+                config=config,
+                target=target,
+            )
             for target in targets
         ]
 
-        # Length filtering.
         outputs += expand(
             f"{results_dir}/Assembly/coassembly/{{target}}/postprocessing/{{target}}_length_filtered.fasta",
             target=targets,
         )
 
-        # Exact dereplication.
         outputs += expand(
             f"{results_dir}/Assembly/coassembly/{{target}}/postprocessing/{{target}}_dereplicated.fasta",
             target=targets,
         )
 
-        # Rfam search.
         outputs += expand(
             f"{results_dir}/Assembly/coassembly/{{target}}/postprocessing/{{target}}_rfam_hits.tbl",
             target=targets,
         )
 
-        # Non-rRNA filtering.
         if "non_rRNA" in targets:
-            outputs.append(f"{results_dir}/Assembly/coassembly/non_rRNA/final/transcript.fasta")
+            outputs.append(
+                f"{results_dir}/Assembly/coassembly/non_rRNA/final/transcript.fasta"
+            )
 
         if "SSU" in targets:
-            # SSU filtering.
-            outputs.append(f"{results_dir}/Assembly/coassembly/SSU/postprocessing/SSU_rfam_filtered.fasta")
-
-            # Orientation and chimera screening.
-            outputs.append(f"{results_dir}/Assembly/coassembly/SSU/final/transcript.fasta")
+            outputs.append(
+                f"{results_dir}/Assembly/coassembly/SSU/postprocessing/SSU_rfam_filtered.fasta"
+            )
+            outputs.append(
+                f"{results_dir}/Assembly/coassembly/SSU/final/transcript.fasta"
+            )
 
     # Sample-specific assemblies and postprocessing.
     if assembly_refinement in {"samples", "both", "all"}:
-        # SSU assemblies.
-        outputs += expand(
-            f"{results_dir}/Assembly/cross_assembly/{{sample}}/SSU/rnaspades/transcripts.fasta",
-            sample=samples,
-        )
+        sample_targets = sample_reconstruction_targets(config)
 
-        # Prefix sample identifiers.
-        outputs += expand(
-            f"{results_dir}/Assembly/cross_assembly/{{sample}}/SSU/rnaspades/transcripts_prefixed.fasta",
-            sample=samples,
-        )
+        if "SSU" in sample_targets:
+            outputs += expand(
+                f"{results_dir}/Assembly/cross_assembly/{{sample}}/SSU/rnaspades/transcripts.fasta",
+                sample=samples,
+            )
 
-        # Concatenation.
-        outputs.append(f"{results_dir}/Assembly/cross_assembly/concatenated/SSU/cross_sample_SSU.fasta")
+            outputs += expand(
+                f"{results_dir}/Assembly/cross_assembly/{{sample}}/SSU/rnaspades/transcripts_prefixed.fasta",
+                sample=samples,
+            )
 
-        # Length filtering.
-        outputs.append(f"{results_dir}/Assembly/cross_assembly/SSU/postprocessing/SSU_length_filtered.fasta")
+            outputs.append(
+                f"{results_dir}/Assembly/cross_assembly/concatenated/SSU/cross_sample_SSU.fasta"
+            )
 
-        # Exact dereplication.
-        outputs.append(f"{results_dir}/Assembly/cross_assembly/SSU/postprocessing/SSU_dereplicated.fasta")
+            outputs.append(
+                f"{results_dir}/Assembly/cross_assembly/SSU/postprocessing/SSU_length_filtered.fasta"
+            )
 
-        # Rfam search.
-        outputs.append(f"{results_dir}/Assembly/cross_assembly/SSU/postprocessing/SSU_rfam_hits.tbl")
+            outputs.append(
+                f"{results_dir}/Assembly/cross_assembly/SSU/postprocessing/SSU_dereplicated.fasta"
+            )
 
-        # SSU filtering.
-        outputs.append(f"{results_dir}/Assembly/cross_assembly/SSU/postprocessing/SSU_rfam_filtered.fasta")
+            outputs.append(
+                f"{results_dir}/Assembly/cross_assembly/SSU/postprocessing/SSU_rfam_hits.tbl"
+            )
 
-        # Domain splitting.
-        outputs += expand(
-            f"{results_dir}/Assembly/cross_assembly/SSU/domains/{{domain}}.fasta",
-            domain=["archaea", "bacteria", "eukaryotes"],
-        )
+            outputs.append(
+                f"{results_dir}/Assembly/cross_assembly/SSU/postprocessing/SSU_rfam_filtered.fasta"
+            )
 
-        # Domain-specific orientation and chimera screening.
-        outputs += expand(
-            f"{results_dir}/Assembly/cross_assembly/SSU/domains/{{domain}}/final/transcript.fasta",
-            domain=["archaea", "bacteria", "eukaryotes"],
-        )
+            outputs += expand(
+                f"{results_dir}/Assembly/cross_assembly/SSU/domains/{{domain}}.fasta",
+                domain=["archaea", "bacteria", "eukaryotes"],
+            )
 
-        # Optional ITS-candidate processing.
-        if secondary_method == "ITS":
-            # ITS-candidate assemblies.
+            outputs += expand(
+                f"{results_dir}/Assembly/cross_assembly/SSU/domains/{{domain}}/final/transcript.fasta",
+                domain=["archaea", "bacteria", "eukaryotes"],
+            )
+
+        if "ITS_candidates" in sample_targets:
             outputs += expand(
                 f"{results_dir}/Assembly/cross_assembly/{{sample}}/ITS_candidates/rnaspades/transcripts.fasta",
                 sample=samples,
             )
 
-            # ITSx extraction.
             outputs += expand(
                 f"{results_dir}/Assembly/cross_assembly/{{sample}}/ITS_candidates/ITSx/{{sample}}_ITSx.full.fasta",
                 sample=samples,
@@ -122,14 +126,14 @@ def reconstruction_outputs(
                 sample=samples,
                 region=["5_8S", "ITS1", "ITS2"],
             )
-            
-            # Prefix sample identifiers.
+
             outputs += expand(
                 f"{results_dir}/Assembly/cross_assembly/{{sample}}/ITS_candidates/ITSx/{{sample}}_ITSx.full_prefixed.fasta",
                 sample=samples,
             )
 
-            # Concatenation.
-            outputs.append(f"{results_dir}/Assembly/cross_assembly/concatenated/ITS/cross_sample_ITS.fasta")
+            outputs.append(
+                f"{results_dir}/Assembly/cross_assembly/concatenated/ITS/cross_sample_ITS.fasta"
+            )
 
     return outputs

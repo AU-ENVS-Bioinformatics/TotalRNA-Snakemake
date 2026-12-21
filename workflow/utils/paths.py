@@ -1,0 +1,57 @@
+from pathlib import Path
+
+
+WORKFLOW_DIR = Path(__file__).resolve().parents[1]
+
+# Shared resources
+SHARED_DIR = WORKFLOW_DIR / "shared"
+SHARED_ENVS = SHARED_DIR / "envs"
+SHARED_SCRIPTS = SHARED_DIR / "scripts"
+
+# Quality control
+QC_DIR = WORKFLOW_DIR / "quality_control"
+QC_ENVS = QC_DIR / "envs"
+QC_SCRIPTS = QC_DIR / "scripts"
+QC_RULES = QC_DIR / "rules"
+
+# RNA separation
+RNA_SEPARATION_DIR = WORKFLOW_DIR / "rna_separation"
+RNA_SEPARATION_ENVS = RNA_SEPARATION_DIR / "envs"
+RNA_SEPARATION_SCRIPTS = RNA_SEPARATION_DIR / "scripts"
+RNA_SEPARATION_RULES = RNA_SEPARATION_DIR / "rules"
+
+# Taxonomy
+TAXONOMY_DIR = WORKFLOW_DIR / "taxonomy"
+TAXONOMY_ENVS = TAXONOMY_DIR / "envs"
+TAXONOMY_SCRIPTS = TAXONOMY_DIR / "scripts"
+TAXONOMY_RULES = TAXONOMY_DIR / "rules"
+
+# Reconstruction
+RECONSTRUCTION_DIR = WORKFLOW_DIR / "reconstruction"
+RECONSTRUCTION_ENVS = RECONSTRUCTION_DIR / "envs"
+RECONSTRUCTION_SCRIPTS = RECONSTRUCTION_DIR / "scripts"
+RECONSTRUCTION_RULES = RECONSTRUCTION_DIR / "rules"
+
+# Functional profiling
+FUNCTIONAL_DIR = WORKFLOW_DIR / "functional_profiling"
+FUNCTIONAL_ENVS = FUNCTIONAL_DIR / "envs"
+FUNCTIONAL_SCRIPTS = FUNCTIONAL_DIR / "scripts"
+FUNCTIONAL_RULES = FUNCTIONAL_DIR / "rules"
+
+# Phylogeny
+PHYLOGENY_DIR = WORKFLOW_DIR / "phylogeny"
+PHYLOGENY_ENVS = PHYLOGENY_DIR / "envs"
+PHYLOGENY_SCRIPTS = PHYLOGENY_DIR / "scripts"
+PHYLOGENY_RULES = PHYLOGENY_DIR / "rules"
+
+# Viral sequence analysis
+VIRAL_DIR = WORKFLOW_DIR / "viral_sequence_analysis"
+VIRAL_ENVS = VIRAL_DIR / "envs"
+VIRAL_SCRIPTS = VIRAL_DIR / "scripts"
+VIRAL_RULES = VIRAL_DIR / "rules"
+
+# Habitats
+HABITATS_DIR = WORKFLOW_DIR / "habitats"
+HABITATS_ENVS = HABITATS_DIR / "envs"
+HABITATS_SCRIPTS = HABITATS_DIR / "scripts"
+HABITATS_RULES = HABITATS_DIR / "rules"
