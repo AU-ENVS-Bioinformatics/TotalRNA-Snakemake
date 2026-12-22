@@ -1,7 +1,0 @@
-name: phyloflash
-channels:
-  - conda-forge
-  - bioconda
-  - defaults
-dependencies:
-  - phyloflash
