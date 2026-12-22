@@ -165,6 +165,26 @@ if "all" in SAMPLES:
 
 print(f"{len(SAMPLES)} samples loaded")
 
+######################################
+###### Reproducibility tracking ######
+######################################
+
+from utils.reproducibility import RunEnvironments
+
+_env_record = RunEnvironments()
+
+
+onstart:
+    _env_record.start(workflow, RESULTS_DIR)
+
+
+onsuccess:
+    _env_record.finish(workflow, "success")
+
+
+onerror:
+    _env_record.finish(workflow, "failed")
+
 #####################################################################
 ############################## MODULES ##############################
 #####################################################################
