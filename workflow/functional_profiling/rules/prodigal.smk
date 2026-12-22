@@ -1,6 +1,6 @@
 rule prodigal_orf_prediction:
     conda:
-        "../envs/prodigal.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "prodigal.yaml")
     message:
         "[Prodigal] Predict bacterial and archaeal ORFs from the non-rRNA coassembly"
     input:

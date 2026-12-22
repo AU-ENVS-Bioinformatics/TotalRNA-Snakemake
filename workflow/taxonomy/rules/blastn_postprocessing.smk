@@ -10,7 +10,7 @@ ITS_SUMMARY_RANK = its_summary_rank(config)
     
 rule postprocess_its_blast:
     conda:
-        "../envs/taxonomy_postprocessing.yaml"
+        str(TAXONOMY_ENVS_DIR / "taxonomy_postprocessing.yaml")
     wildcard_constraints:
         region=ITS_REGION_PATTERN
     message:
@@ -56,7 +56,7 @@ rule postprocess_its_blast:
 
 rule combine_its_assignments:
     conda:
-        "../envs/taxonomy_postprocessing.yaml"
+        str(TAXONOMY_ENVS_DIR / "taxonomy_postprocessing.yaml")
     message:
         "[ITS taxonomy] Combining ITS region assignments for {wildcards.sample}"
     input:
@@ -95,7 +95,7 @@ rule combine_its_assignments:
 
 rule create_its_summary_matrices:
     conda:
-        "../envs/taxonomy_postprocessing.yaml"
+        str(TAXONOMY_ENVS_DIR / "taxonomy_postprocessing.yaml")
     message:
         "[ITS taxonomy] Creating cross-sample ITS count matrices"
     input:

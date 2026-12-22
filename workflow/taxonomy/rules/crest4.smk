@@ -1,6 +1,6 @@
 rule taxonomy_crest4:
     conda:
-        "../envs/crest4.yaml"
+        str(TAXONOMY_ENVS_DIR / "crest4.yaml")
     wildcard_constraints:
         marker=TAXONOMY_ASSEMBLY_MARKER_PATTERN
     message:

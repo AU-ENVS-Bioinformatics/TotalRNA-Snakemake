@@ -11,7 +11,7 @@ from snakemake.io import glob_wildcards
 
 checkpoint assembly_cmsearch_split:
     conda:
-        "../envs/seqkit.yaml"
+        str(SHARED_ENVS_DIR / "seqkit.yaml")
     wildcard_constraints:
         assembly="coassembly|cross_assembly",
         target=ASSEMBLY_POSTPROCESSING_TARGET_PATTERN
@@ -78,7 +78,7 @@ def assembly_cmsearch_chunk_tblouts(wildcards):
 
 rule assembly_cmsearch_chunk:
     conda:
-        "../envs/infernal.yaml"
+        str(ASSEMBLY_ENVS_DIR / "infernal.yaml")
     wildcard_constraints:
         assembly="coassembly|cross_assembly",
         target=ASSEMBLY_POSTPROCESSING_TARGET_PATTERN,

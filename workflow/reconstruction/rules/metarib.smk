@@ -71,7 +71,7 @@ rule metarib_prepare_reads:
 
 rule metarib_prepare_config:
     conda:
-        "../envs/metarib.yaml"
+        str(ASSEMBLY_ENVS_DIR / "metarib.yaml")
     wildcard_constraints:
         target=COASSEMBLY_TARGET_PATTERNS["metarib"]
     message:
@@ -138,7 +138,7 @@ rule metarib_prepare_config:
 
 rule metarib_coassembly:
     conda:
-        "../envs/metarib.yaml"
+        str(ASSEMBLY_ENVS_DIR / "metarib.yaml")
     wildcard_constraints:
         target=COASSEMBLY_TARGET_PATTERNS["metarib"]
     message:

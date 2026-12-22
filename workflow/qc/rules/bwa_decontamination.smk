@@ -1,6 +1,6 @@
 rule bwa_contaminants:
     conda:
-        "../envs/bwa.yaml"
+        str(QC_ENVS_DIR/"bwa.yaml")
     message:
         "[BWA] decontaminate {wildcards.sample}"
     input:
@@ -32,7 +32,7 @@ rule bwa_contaminants:
 
 rule contamination_source_ids:
     conda:
-        "../envs/bwa.yaml"
+        str(QC_ENVS_DIR/"bwa.yaml")
     message:
         "[BWA] identify contaminant reads for {wildcards.sample}"
     input:
@@ -63,7 +63,7 @@ rule contamination_source_ids:
 
 rule decontamination:
     conda:
-        "../envs/seqkit.yaml"
+        str(SHARED_ENVS_DIR / "seqkit.yaml")
     message:
         "[Seqkit] decontaminate {wildcards.sample}"
     input:

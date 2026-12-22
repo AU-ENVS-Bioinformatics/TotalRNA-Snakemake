@@ -1,6 +1,6 @@
 rule concat_sample_pe_reads:
     conda:
-        "../envs/seqtk.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "seqtk.yaml")
     message:
         "[Concatenate] Concatenate paired-end reads for {wildcards.sample}"
     input:
@@ -18,7 +18,7 @@ rule concat_sample_pe_reads:
 
 rule humann:
     conda:
-        "../envs/humann.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "humann.yaml")
     message:
         "[humann] profiling the presence/absence and abundance of microbial pathways in a community for {wildcards.sample}"
     input:

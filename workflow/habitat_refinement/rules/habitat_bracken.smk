@@ -1,6 +1,6 @@
 rule habitat_bracken:
     conda:
-        "../envs/bracken.yaml"
+        str(SHARED_ENVS_DIR / "bracken.yaml")
     message:
         "[Bracken] Re-estimating abundance for {wildcards.sample} using {wildcards.habitat}/{wildcards.database}"
     input:

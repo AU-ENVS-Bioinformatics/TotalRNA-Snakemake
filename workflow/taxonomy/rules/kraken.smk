@@ -1,6 +1,6 @@
 rule kraken2:
     conda:
-        "../envs/kraken2.yaml"
+        str(SHARED_ENVS_DIR / "kraken2.yaml")
     wildcard_constraints:
         marker="SSU|ITS"
     message:
@@ -55,7 +55,7 @@ rule kraken2:
 
 rule kraken2_group_reads:
     conda:
-        "../envs/krakentools.yaml"
+        str(SHARED_ENVS_DIR / "krakentools.yaml")
     message:
         "[KrakenTools] Separating SILVA-classified SSU reads from {wildcards.sample} into prokaryotes and eukaryotes"
     input:

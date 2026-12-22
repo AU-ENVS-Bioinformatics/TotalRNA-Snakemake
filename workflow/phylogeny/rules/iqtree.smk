@@ -4,7 +4,7 @@
 
 rule iqtree_ssu:
     conda:
-        "../envs/iqtree.yaml"
+        str(PHYLOGENY_ENVS_DIR / "iqtree.yaml")
     wildcard_constraints:
         domain=PHYLOGENY_DOMAIN_PATTERN
     message:

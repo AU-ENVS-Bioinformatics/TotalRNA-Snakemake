@@ -1,6 +1,6 @@
 rule fastqc:
     conda:
-        "../envs/fastqc.yaml"
+        str(QC_ENVS_DIR / "fastqc.yaml")
     message:
         "[FastQC] quality check for {wildcards.sample} {wildcards.read}"
     input:

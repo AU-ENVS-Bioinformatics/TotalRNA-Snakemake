@@ -1,6 +1,6 @@
 rule taxonomy_crest4_phyloseq:
     conda:
-        "../envs/r_phyloseq.yaml"
+        str(SHARED_ENVS_DIR / "r_phyloseq.yaml")
     wildcard_constraints:
         marker=TAXONOMY_ASSEMBLY_MARKER_PATTERN
     message:

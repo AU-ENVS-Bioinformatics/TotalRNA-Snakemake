@@ -1,7 +1,7 @@
 reconstruction:
   run:
     non_rRNA: true
-    rRNA: false
+    rRNA: true
 
   # Co-assembly methods.
   non_rRNA_method: rnaspades  # rnaspades | trinity

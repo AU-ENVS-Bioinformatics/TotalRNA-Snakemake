@@ -1,6 +1,6 @@
 rule preprocess_habitat_taxonomy:
     conda:
-        str(TAXONOMY_ENVS_DIR / "krakentools.yaml")
+        str(SHARED_ENVS_DIR / "krakentools.yaml")
     message:
         "[KrakenTools] Extracting shared glacier-order reads from {wildcards.sample}"
     input:

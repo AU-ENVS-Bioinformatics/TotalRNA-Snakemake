@@ -4,7 +4,7 @@ ENVS_DIR = Path(workflow.basedir) / "taxonomy/envs"
 
 rule kraken_biom:
     conda:
-        f"{ENVS_DIR}/kraken_biom.yaml"
+        str(SHARED_ENVS_DIR / "kraken_biom.yaml")
     message:
         "[Kraken-Biom] Combining {wildcards.marker} reports across samples against {wildcards.database}"
     wildcard_constraints:
@@ -38,7 +38,7 @@ rule kraken_biom:
 #kraken-biom *.k2report -o bracken_genus.biom --min S --max D
 rule biom_table_stats_qualitative:
     conda:
-        f"{ENVS_DIR}/kraken_biom.yaml"
+        str(SHARED_ENVS_DIR / "kraken_biom.yaml")
     message:
         "[biom summarize-table] Creating qualitative {wildcards.marker} summary for against {wildcards.database}"
     input:
@@ -61,7 +61,7 @@ rule biom_table_stats_qualitative:
 
 rule biom_table_stats_observations:
     conda:
-        f"{ENVS_DIR}/kraken_biom.yaml"
+        str(SHARED_ENVS_DIR / "kraken_biom.yaml")
     message:
         "[biom summarize-table] Creating {wildcards.marker} observation summary for {wildcards.database}"
     input:
@@ -84,7 +84,7 @@ rule biom_table_stats_observations:
 
 rule kraken_biom_convert:
     conda:
-        f"{ENVS_DIR}/kraken_biom.yaml"
+        str(SHARED_ENVS_DIR / "kraken_biom.yaml")
     message:
         "[biom convert] converting {wildcards.database} {wildcards.marker} BIOM to TSV"
     input:
@@ -104,7 +104,7 @@ rule kraken_biom_convert:
 
 rule biom_to_phyloseq_raw:
     conda:
-        f"{ENVS_DIR}/r_phyloseq.yaml"
+        str(SHARED_ENVS_DIR / "r_phyloseq.yaml")
     message:
         "[phyloseq] Creating raw {wildcards.marker} phyloseq object from {wildcards.database}"
     input:
@@ -137,7 +137,7 @@ rule biom_to_phyloseq_raw:
 
 #rule biom_to_phyloseq_filtered:
 #    conda:
-#        f"{ENVS_DIR}/r_phyloseq.yaml"
+#        str(SHARED_ENVS_DIR / "r_phyloseq.yaml")
 #    message:
 #        "[phyloseq] Creating filtered {wildcards.marker} phyloseq object from {wildcards.database}, by removing multi-cellular organism "
 #    input:

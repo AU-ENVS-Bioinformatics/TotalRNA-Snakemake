@@ -2,7 +2,7 @@ rule geNomad:
     message:
         "[geNomad] Identifying RNA-SPAdes transcripts with viral evidence."
     conda:
-        "../envs/geNomad.yaml"
+        str(VIRAL_ENVS_DIR / "geNomad.yaml")
     input:
         viral_filter_contigs=f"{VIRAL_ANALYSIS_DIR}/transcript/transcripts.filtered.fasta"
     output:

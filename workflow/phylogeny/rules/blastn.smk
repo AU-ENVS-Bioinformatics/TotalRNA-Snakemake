@@ -4,7 +4,7 @@
 
 rule blast_samples_SSU_domains:
     conda:
-        "../envs/blastn.yaml"
+        str(SHARED_ENVS_DIR / "blastn.yaml")
     wildcard_constraints:
         domain=PHYLOGENY_DOMAIN_PATTERN
     message:

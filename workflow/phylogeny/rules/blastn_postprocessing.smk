@@ -4,7 +4,7 @@
 
 rule filter_blast_ssu:
     conda:
-        "../envs/blastn.yaml"
+        str(SHARED_ENVS_DIR / "blastn.yaml")
     wildcard_constraints:
         domain=PHYLOGENY_DOMAIN_PATTERN
     message:
@@ -62,7 +62,7 @@ checkpoint check_blast_top_ssu:
 
 rule extract_reference_accessions:
     conda:
-        "../envs/blastn.yaml"
+        str(SHARED_ENVS_DIR / "blastn.yaml")
     wildcard_constraints:
         domain=PHYLOGENY_DOMAIN_PATTERN
     message:
@@ -89,7 +89,7 @@ rule extract_reference_accessions:
 
 rule extract_reference_sequences:
     conda:
-        "../envs/blastn.yaml"
+        str(SHARED_ENVS_DIR / "blastn.yaml")
     wildcard_constraints:
         domain=PHYLOGENY_DOMAIN_PATTERN
     message:

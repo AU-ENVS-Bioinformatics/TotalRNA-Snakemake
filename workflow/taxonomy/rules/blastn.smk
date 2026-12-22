@@ -4,7 +4,7 @@
 
 rule blastn_its_unite:
     conda:
-        "../envs/blastn.yaml"
+        str(SHARED_ENVS_DIR / "blastn.yaml")
     wildcard_constraints:
         region=ITS_REGION_PATTERN
     message:

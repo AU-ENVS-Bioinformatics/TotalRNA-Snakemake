@@ -6,7 +6,7 @@ from pathlib import Path
 
 checkpoint hmmscan_split:
     conda:
-        "../envs/seqkit.yaml"
+        str(SHARED_ENVS_DIR / "seqkit.yaml")
     message:
         "[HMMscan] Split candidate proteins into chunks"
     input:

@@ -3,7 +3,7 @@
 ################################################################################
 rule rnaspades_coassembly:
     conda:
-        "../envs/rnaspades.yaml"
+        str(ASSEMBLY_ENVS_DIR / "rnaspades.yaml")
     wildcard_constraints:
         target=COASSEMBLY_TARGET_PATTERNS["rnaspades"]
     message:

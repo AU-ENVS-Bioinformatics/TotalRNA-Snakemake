@@ -1,6 +1,6 @@
 rule taxonomy_bwamem2_index:
     conda:
-        "../envs/bwamem2_samtools.yaml"
+        str(TAXONOMY_ENVS_DIR / "bwamem2_samtools.yaml")
     wildcard_constraints:
         marker=TAXONOMY_ASSEMBLY_MARKER_PATTERN
     message:
@@ -25,7 +25,7 @@ rule taxonomy_bwamem2_index:
 
 rule taxonomy_bwamem2_mem:
     conda:
-        "../envs/bwamem2_samtools.yaml"
+        str(TAXONOMY_ENVS_DIR / "bwamem2_samtools.yaml")
     wildcard_constraints:
         marker=TAXONOMY_ASSEMBLY_MARKER_PATTERN
     message:

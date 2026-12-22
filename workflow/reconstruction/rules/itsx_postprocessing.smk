@@ -4,7 +4,7 @@
 
 rule filter_itsx_regions:
     conda:
-        "../envs/seqkit.yaml"
+        str(SHARED_ENVS_DIR / "seqkit.yaml")
     wildcard_constraints:
         region=r"full|ITS1|5_8S|ITS2"
     message:

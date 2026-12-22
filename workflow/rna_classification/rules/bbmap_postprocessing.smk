@@ -1,7 +1,7 @@
 
 rule SSU_rRNA_ids:
     conda:
-        "../envs/bbmap.yaml"
+        str(RNA_ENVS_DIR / "bbmap.yaml")
     message:
         "[BBMap] identify aligned ssu reads for {wildcards.sample}"
     input:
@@ -30,7 +30,7 @@ rule SSU_rRNA_ids:
 
 rule non_rRNA_ids:
     conda:
-        "../envs/bbmap.yaml"
+        str(RNA_ENVS_DIR / "bbmap.yaml")
     message:
         "[BBMap] identifying nonaligned SSU and LSU reads resulting in non-rRNA reads for {wildcards.sample}"
     input:
@@ -60,7 +60,7 @@ rule non_rRNA_ids:
 
 rule bbmap_ssu:
     conda:
-        "../envs/bbmap.yaml"
+        str(RNA_ENVS_DIR / "bbmap.yaml")
     message:
         "[BBmap] Extracting SSU reads for {wildcards.sample}"
     input:
@@ -99,7 +99,7 @@ rule bbmap_ssu:
 
 rule bbmap_non_rrna:
     conda:
-        "../envs/bbmap.yaml"
+        str(RNA_ENVS_DIR / "bbmap.yaml")
     message:
         "[BBMap] filter aligned non-rRNA reads for {wildcards.sample}"
     input:

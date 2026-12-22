@@ -14,7 +14,7 @@ if (
 
     rule extract_sortmerna_combined_ids:
         conda:
-            f"{RNA_ENVS_DIR}/seqkit.yaml"
+            str(SHARED_ENVS_DIR / "seqkit.yaml")
         message:
             "[SortMeRNA] Extracting rRNA, SSU and LSU read IDs for {wildcards.sample}"
         input:
@@ -56,7 +56,7 @@ if (
 
     rule extract_non_rRNA_sortmerna_combined:
         conda:
-            f"{RNA_ENVS_DIR}/seqkit.yaml"
+            str(SHARED_ENVS_DIR / "seqkit.yaml")
         message:
             "[SortMeRNA] Extracting non-rRNA reads "
             "for {wildcards.sample}"
@@ -103,7 +103,7 @@ if (
 
     rule extract_SSU_sortmerna_combined:
         conda:
-            f"{RNA_ENVS_DIR}/seqkit.yaml"
+            str(SHARED_ENVS_DIR / "seqkit.yaml")
         message:
             "[SortMeRNA] Extracting competitive SSU reads for {wildcards.sample}"
         input:

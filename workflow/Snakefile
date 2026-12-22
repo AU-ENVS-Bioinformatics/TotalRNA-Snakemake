@@ -81,7 +81,10 @@ def load_module_config(module_name: str) -> None:
 print("Samplesheet:", config["samples_file"])
 print("Results directory:", config["shared_results_dir"])
 
-RESULTS_DIR: Path = Path(config["shared_results_dir"])
+# Keep existing directory names available to included rules.
+from utils.paths import build_paths
+
+globals().update(build_paths(config["shared_results_dir"], workflow.basedir))
 
 # Validate optional module switches before loading their sections.
 MODULE_NAMES = {
@@ -173,9 +176,6 @@ print(f"{len(SAMPLES)} samples loaded")
 # Configuration
 load_module_config("qc")
 
-# Directories
-QC_DIR: Path = RESULTS_DIR / "Quality_Control"
-
 # Helpers and completion outputs
 from utils.quality_control import (
     raw_r1, 
@@ -209,11 +209,6 @@ rule Quality_Control_done:
 
 # Configuration
 load_module_config("rna_classification")
-
-# Directories
-RNA_DIR: Path = RESULTS_DIR / "RNA_Classification"
-RNA_CLASSIFIED_DIR: Path = RNA_DIR / "classified"
-RNA_INTERMEDIATE_DIR: Path = RNA_DIR / "intermediate"
 
 # Helpers and completion outputs
 from utils.rna_classification import (
@@ -298,9 +293,6 @@ rule RNA_seperation_done:
 
 # Configuration
 load_module_config("reconstruction")
-
-# Directories
-ASSEMBLY_DIR: Path = RESULTS_DIR / "Assembly"
 
 # Helpers and completion outputs
 from utils.reconstruction import (
@@ -497,12 +489,6 @@ if MODULES.get("taxonomy", False):
     # Configuration
     load_module_config("taxonomy")
 
-    # Directories
-    TAXONOMY_DIR: Path = RESULTS_DIR / "Taxonomy_Profiling"
-    TAXONOMY_READ_DIR: Path = TAXONOMY_DIR / "read_based"
-    TAXONOMY_ASSEMBLY_DIR: Path = TAXONOMY_DIR / "assembly_based"
-
-    TAXONOMY_ENVS_DIR: Path = (Path(workflow.basedir) / "taxonomy" / "envs")
     # Helpers and completion outputs
     from targets.taxonomy import taxonomy_outputs
 
@@ -620,9 +606,6 @@ if MODULES.get("phylogeny", False):
         )
     load_module_config("phylogeny")
 
-    PHYLOGENY_DIR: Path = RESULTS_DIR / "Phylogeny"
-    PHYLOGENY_SCRIPTS_DIR = Path(workflow.basedir) / "phylogeny" / "scripts"
-
     PHYLOGENY_DOMAINS = config["phylogeny"].get("domains", ["archaea", "bacteria", "eukaryotes"])
 
     if (
@@ -682,13 +665,6 @@ if MODULES.get("habitat_refinement", False):
 
     # Configuration
     load_module_config("habitat_refinement")
-
-    # Directories
-    HABITAT_ANALYSIS_DIR: Path = RESULTS_DIR / "Habitat_refinement"
-
-    HABITAT_ENVS_DIR: Path = (
-        Path(workflow.basedir) / "taxonomy" / "envs"
-    )
 
     # Helpers and completion outputs
     from utils.habitats import (
@@ -766,24 +742,6 @@ if MODULES.get("habitat_refinement", False):
 if MODULES.get("functional_profiling", False):
     # Configuration
     load_module_config("functional_profiling")
-
-    # Directories
-    FUNCTION_DIR: Path = RESULTS_DIR / "Functional_Profiling"
-    FUNCTION_DIR_ASM: Path = FUNCTION_DIR / "assembly_based"
-    FUNCTION_DIR_READS: Path = FUNCTION_DIR / "read_based"
-
-    FUNCTIONAL_SCRIPTS_DIR: Path = (
-        Path(workflow.basedir) / "functional_profiling" / "scripts"
-    )
-
-    ORF_DIR: Path = FUNCTION_DIR / "ORF_prediction"
-
-    TRANSDECODER_WORK_DIR: Path = ORF_DIR / "transdecoder/work"
-    TRANSDECODER_LONGORFS_DIR: Path = ORF_DIR / "transdecoder/longorfs"
-    TRANSDECODER_PREDICT_DIR: Path = ORF_DIR / "transdecoder/predict"
-
-    HUMANN_MERGED_DIR: Path = FUNCTION_DIR_READS / "humann_merged"
-    HUMANN_JOIN_DIR: Path = HUMANN_MERGED_DIR / "humann_link_input"
 
     # Helpers and completion outputs
     from utils.functional_profiling import (
@@ -889,15 +847,6 @@ if MODULES.get("viral_sequence_analysis", False):
     # Configuration
     load_module_config("viral_sequence_analysis")
 
-    # Directories
-    VIRAL_ANALYSIS_DIR: Path = RESULTS_DIR / "Viral_Sequence_Analysis"
-
-    VIRAL_SCRIPT_DIR: Path = (
-        Path(workflow.basedir)
-        / "viral_sequence_analysis"
-        / "scripts"
-    )
-
     # Helpers and completion outputs
     from utils.viral_sequence_analysis import validate_viral_config
     from targets.viral_sequence_analysis import viral_output
@@ -959,19 +908,19 @@ FINAL_TARGETS = [
 # Optional modules
 OPTIONAL_TARGETS = {
     "taxonomy": (
-        f"{RESULTS_DIR}/Taxonomy_Profiling/taxonomy.done"
+        f"{TAXONOMY_DIR}/taxonomy.done"
     ),
     "phylogeny": (
-        f"{RESULTS_DIR}/Phylogeny/phylogeny.done"
+        f"{PHYLOGENY_DIR}/phylogeny.done"
     ),
     "habitat_refinement": (
-        f"{RESULTS_DIR}/Habitat_refinement/habitat_refinement.done"
+        f"{HABITAT_ANALYSIS_DIR}/habitat_refinement.done"
     ),
     "functional_profiling": (
-        f"{RESULTS_DIR}/Functional_Profiling/functional_profiling.done"
+        f"{FUNCTION_DIR}/functional_profiling.done"
     ),
     "viral_sequence_analysis": (
-        f"{RESULTS_DIR}/Viral_Sequence_Analysis/viral_sequence_analysis.done"
+        f"{VIRAL_ANALYSIS_DIR}/viral_sequence_analysis.done"
     ),
 }
 

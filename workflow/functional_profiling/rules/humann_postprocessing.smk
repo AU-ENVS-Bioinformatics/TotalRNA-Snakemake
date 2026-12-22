@@ -25,7 +25,7 @@ rule humann_link_data:
 
 rule humann_join_tables:
     conda:
-        "../envs/humann.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "humann.yaml")
     wildcard_constraints:
         metric="genefamilies|pathabundance|pathcoverage"
     input:
@@ -57,7 +57,7 @@ rule humann_join_tables:
 
 rule humann_split_stratified:
     conda:
-        "../envs/humann.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "humann.yaml")
     wildcard_constraints:
         metric="genefamilies|pathabundance|pathcoverage"
     input:
@@ -85,7 +85,7 @@ rule humann_split_stratified:
 
 rule humann_renorm:
     conda:
-        "../envs/humann.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "humann.yaml")
     wildcard_constraints:
         metric="genefamilies|pathabundance"
     input:
@@ -109,7 +109,7 @@ rule humann_renorm:
 
 rule humann_regroup_rxn:
     conda:
-        "../envs/humann.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "humann.yaml")
     input:
         table=f"{HUMANN_MERGED_DIR}/merged_genefamilies_relab.tsv"
     output:

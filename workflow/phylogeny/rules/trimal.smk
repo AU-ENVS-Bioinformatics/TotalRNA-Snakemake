@@ -4,7 +4,7 @@
 
 rule trimal_ssu:
     conda:
-        "../envs/trimal.yaml"
+        str(PHYLOGENY_ENVS_DIR / "trimal.yaml")
     wildcard_constraints:
         domain=PHYLOGENY_DOMAIN_PATTERN
     message:

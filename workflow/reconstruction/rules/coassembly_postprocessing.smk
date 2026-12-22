@@ -4,7 +4,7 @@
 
 rule assembly_length_filter:
     conda:
-        "../envs/seqkit.yaml"
+        str(SHARED_ENVS_DIR / "seqkit.yaml")
     wildcard_constraints:
         assembly="coassembly|cross_assembly",
         target=ASSEMBLY_POSTPROCESSING_TARGET_PATTERN
@@ -62,7 +62,7 @@ rule assembly_length_filter:
 
 rule assembly_dereplication:
     conda:
-        "../envs/vsearch.yaml"
+        str(SHARED_ENVS_DIR / "vsearch.yaml")
     wildcard_constraints:
         assembly="coassembly|cross_assembly",
         target=ASSEMBLY_POSTPROCESSING_TARGET_PATTERN
@@ -119,8 +119,3 @@ rule assembly_dereplication:
                 > "{log.stdout}" 2>&1
         fi
         """
-
-
-# The old single-job assembly_cmsearch rule was moved to
-# assembly_cmsearch.smk. Include that file from the top-level Snakefile,
-# next to this file's include. The merged *_rfam_hits.tbl output path is kept.

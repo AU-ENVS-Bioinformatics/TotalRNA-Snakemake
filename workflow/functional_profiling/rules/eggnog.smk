@@ -1,6 +1,6 @@
 rule eggnog_annotation:
     conda:
-        "../envs/eggnog.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "eggnog.yaml")
     message:
         "[eggNOG-mapper] Annotate predicted proteins with orthology and functional terms (GO, KEGG, COG)"
     input:

@@ -1,6 +1,6 @@
 rule salmon_index:
     conda:
-        "../envs/salmon.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "salmon.yaml")
     wildcard_constraints:
         reference=SALMON_REFERENCE_PATTERN
     message:
@@ -33,7 +33,7 @@ rule salmon_index:
 
 rule salmon_quant:
     conda:
-        "../envs/salmon.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "salmon.yaml")
     wildcard_constraints:
         reference=SALMON_REFERENCE_PATTERN
     message:

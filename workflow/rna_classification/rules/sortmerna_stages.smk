@@ -1,6 +1,6 @@
 rule sortmerna_staged:
     conda:
-        "../envs/sortmerna.yaml"
+        str(RNA_ENVS_DIR / "sortmerna.yaml")
     wildcard_constraints:
         stage="|".join(
             re.escape(stage)

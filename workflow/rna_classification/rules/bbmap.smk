@@ -1,6 +1,6 @@
 rule bbmap:
     conda:
-        "../envs/bbmap.yaml"
+        str(RNA_ENVS_DIR / "bbmap.yaml")
     message:
         "[BBMap] Running BBMap for {wildcards.sample}"
     input:

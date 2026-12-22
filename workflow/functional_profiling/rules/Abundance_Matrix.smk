@@ -1,6 +1,6 @@
 rule salmon_matrix:
     conda:
-        "../envs/r_env.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "r_env.yaml")
     wildcard_constraints:
         reference=SALMON_REFERENCE_PATTERN,
         metric=SALMON_METRIC_PATTERN

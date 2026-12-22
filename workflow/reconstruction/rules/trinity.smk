@@ -1,6 +1,6 @@
 rule trinity_coassembly:
     conda:
-        "../envs/trinity.yaml"
+        str(ASSEMBLY_ENVS_DIR / "trinity.yaml")
     wildcard_constraints:
         target=COASSEMBLY_TARGET_PATTERNS["trinity"]
     message:

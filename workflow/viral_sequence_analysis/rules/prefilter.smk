@@ -6,7 +6,7 @@ rule viral_filter_contigs:
     message:
         "[Seqkit seq] Retain reconstructed non-rRNA contigs that meet the minimum sequence-length requirement for viral candidate analysis."
     conda:
-        "../envs/seqkit.yaml"
+        str(SHARED_ENVS_DIR / "seqkit.yaml")
     input:
         nonrRNA_transcripts=f"{ASSEMBLY_DIR}/coassembly/non_rRNA/rnaspades/transcripts.fasta"
     output:
@@ -31,7 +31,7 @@ rule viral_contigs_stats:
     message:
         "[Seqkit seq] Retain reconstructed non-rRNA contigs that meet the minimum sequence-length requirement for viral candidate analysis."
     conda:
-        "../envs/seqkit.yaml"
+        str(SHARED_ENVS_DIR / "seqkit.yaml")
     input:
         viral_filter_contigs=rules.viral_filter_contigs.output.viral_filter_contigs
     output:

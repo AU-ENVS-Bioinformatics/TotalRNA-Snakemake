@@ -1,6 +1,6 @@
 rule ribodetector:
     conda:
-        "../envs/ribodetector.yaml"
+        str(RNA_ENVS_DIR / "ribodetector.yaml")
     message:
         "[RiboDetector] Running RiboDetector for {wildcards.sample}"
     input:

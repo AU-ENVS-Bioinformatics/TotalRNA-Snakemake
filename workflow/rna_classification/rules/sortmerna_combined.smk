@@ -2,7 +2,7 @@
 #consider changing the mkdir -p and workdir to have a basename = dirname {output.sam} and then reuse it, such that we dont have to have same "dir" in both params and outpiút
 rule sortmerna_combined:
     conda:
-        "../envs/sortmerna.yaml"
+        str(RNA_ENVS_DIR / "sortmerna.yaml")
     message:
         "[SortMeRNA] seperate reads  for {wildcards.sample} according to the numerous databases at once"
     input:

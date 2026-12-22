@@ -1,6 +1,6 @@
 rule bracken:
     conda:
-        "../envs/bracken.yaml"
+        str(SHARED_ENVS_DIR / "bracken.yaml")
     wildcard_constraints:
         marker="SSU|ITS"
     message:

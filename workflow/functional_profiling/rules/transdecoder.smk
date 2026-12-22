@@ -4,7 +4,7 @@
 
 rule transdecoder_longorfs:
     conda:
-        "../envs/transdecoder.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "transdecoder.yaml")
     message:
         "[TransDecoder.LongOrfs] Identify candidate ORFs in filtered non-rRNA transcripts"
     input:
@@ -46,7 +46,7 @@ rule transdecoder_longorfs:
 
 rule transdecoder_predict:
     conda:
-        "../envs/transdecoder.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "transdecoder.yaml")
     message:
         "[TransDecoder.Predict] Select ORFs using coding, DIAMOND and Pfam evidence"
     input:

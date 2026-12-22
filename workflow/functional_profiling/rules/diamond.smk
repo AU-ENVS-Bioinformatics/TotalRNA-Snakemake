@@ -1,6 +1,6 @@
 rule diamond_blastp:
     conda:
-        "../envs/diamond.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "diamond.yaml")
     message:
         "[DIAMOND] Search candidate TransDecoder ORFs against UniRef90"
     input:

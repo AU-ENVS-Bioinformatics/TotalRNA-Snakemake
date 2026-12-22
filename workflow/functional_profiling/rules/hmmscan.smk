@@ -1,6 +1,6 @@
 rule hmmscan_chunk:
     conda:
-        "../envs/hmmer.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "hmmer.yaml")
     message:
         "[HMMscan] Search peptide chunk {wildcards.chunk} against Pfam"
     input:

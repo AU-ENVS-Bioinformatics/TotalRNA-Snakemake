@@ -4,7 +4,7 @@
 
 rule rnaspades_sample_specific:
     conda:
-        "../envs/rnaspades.yaml"
+        str(ASSEMBLY_ENVS_DIR / "rnaspades.yaml")
     wildcard_constraints:
         target=SAMPLE_TARGET_PATTERN
     message:

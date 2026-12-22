@@ -43,7 +43,7 @@ rule assembly_filter_ssu:
 
 rule coassembly_ssu_chimera:
     conda:
-        "../envs/vsearch.yaml"
+        str(SHARED_ENVS_DIR / "vsearch.yaml")
     message:
         "[VSEARCH] Orienting SSU contigs and screening for apparent chimeras"
     input:
@@ -112,7 +112,7 @@ rule coassembly_ssu_chimera:
 
 rule assembly_split_ssu_domains:
     conda:
-        "../envs/seqkit.yaml"
+        str(SHARED_ENVS_DIR / "seqkit.yaml")
     wildcard_constraints:
         assembly="cross_assembly",
         domain="archaea|bacteria|eukaryotes"
@@ -166,7 +166,7 @@ rule assembly_split_ssu_domains:
 
 rule cross_assembly_ssu_domain_chimera:
     conda:
-        "../envs/vsearch.yaml"
+        str(SHARED_ENVS_DIR / "vsearch.yaml")
     wildcard_constraints:
         domain="archaea|bacteria|eukaryotes"
     message:

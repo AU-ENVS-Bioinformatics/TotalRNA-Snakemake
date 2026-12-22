@@ -1,6 +1,6 @@
 rule fastp:
     conda:
-        "../envs/fastp.yaml"
+        str(QC_ENVS_DIR / "fastp.yaml")
     message:
         "[FastP] nucleotide quality trimming {wildcards.sample}"
     input:

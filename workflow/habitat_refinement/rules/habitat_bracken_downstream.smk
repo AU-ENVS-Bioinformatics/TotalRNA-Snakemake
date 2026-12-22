@@ -1,6 +1,6 @@
 rule habitat_kraken_biom:
     conda:
-        f"{HABITAT_ENVS_DIR}/kraken_biom.yaml"
+        str(SHARED_ENVS_DIR / "kraken_biom.yaml")
     message:
         "[Kraken-Biom] Combining Bracken reports for {wildcards.habitat}/{wildcards.database}"
     input:
@@ -34,7 +34,7 @@ rule habitat_kraken_biom:
 
 rule habitat_kraken_biom_convert:
     conda:
-        f"{HABITAT_ENVS_DIR}/kraken_biom.yaml"
+        str(SHARED_ENVS_DIR / "kraken_biom.yaml")
     message:
         "[biom convert] Converting {wildcards.habitat}/{wildcards.database} BIOM to TSV"
     input:
@@ -57,7 +57,7 @@ rule habitat_kraken_biom_convert:
 
 rule habitat_biom_to_phyloseq_raw:
     conda:
-        f"{HABITAT_ENVS_DIR}/r_phyloseq.yaml"
+        str(SHARED_ENVS_DIR / "r_phyloseq.yaml")
     message:
         "[phyloseq] Creating raw phyloseq object for {wildcards.habitat}/{wildcards.database}"
     input:

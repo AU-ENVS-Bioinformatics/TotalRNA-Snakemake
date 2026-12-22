@@ -4,7 +4,7 @@
 
 rule mafft_ssu:
     conda:
-        "../envs/mafft.yaml"
+        str(PHYLOGENY_ENVS_DIR / "mafft.yaml")
     wildcard_constraints:
         domain=PHYLOGENY_DOMAIN_PATTERN
     message:

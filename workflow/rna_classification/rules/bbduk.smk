@@ -1,6 +1,6 @@
 rule bbduk_ssu:
     conda:
-        "../envs/bbmap.yaml"
+        str(RNA_ENVS_DIR / "bbmap.yaml")
     message:
         "[BBDuk] Extracting SSU reads for {wildcards.sample}"
     input:

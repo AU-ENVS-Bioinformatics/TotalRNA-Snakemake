@@ -1,6 +1,6 @@
 rule ITSx:
     conda:
-        "../envs/itsx.yaml"
+        str(ASSEMBLY_ENVS_DIR / "itsx.yaml")
     message:
         "[ITSx] Extracting ITS regions from the reconstructed ITS candidates for {wildcards.sample}"
     input:

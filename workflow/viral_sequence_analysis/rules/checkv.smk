@@ -2,7 +2,7 @@ rule viral_checkv:
     message:
         "[CheckV] Evaluating geNomad viral candidates for completeness, contamination and host-derived sequence."
     conda:
-        "../envs/checkv.yaml"
+        str(VIRAL_ENVS_DIR / "checkv.yaml")
     input:
         viral_fasta=rules.geNomad.output.viral_fasta
     output:

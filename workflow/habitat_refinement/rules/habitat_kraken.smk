@@ -1,6 +1,6 @@
 rule habitat_kraken2:
     conda:
-        "../envs/kraken2.yaml"
+        str(SHARED_ENVS_DIR / "kraken2.yaml")
     message:
         "[Kraken2] Classifying {wildcards.habitat} reads from {wildcards.sample} against {wildcards.database}"
     input:

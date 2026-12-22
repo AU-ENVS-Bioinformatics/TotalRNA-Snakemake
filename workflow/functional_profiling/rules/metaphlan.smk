@@ -1,6 +1,6 @@
 rule metaphlan:
     conda:
-        "../envs/humann.yaml"
+        str(FUNCTIONAL_ENVS_DIR / "humann.yaml")
     message:
         "[metaphlan] species-level microbial profiling for {wildcards.sample}"
     input:

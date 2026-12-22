@@ -1,6 +1,6 @@
 rule taxonomy_bwamem2_idxstats:
     conda:
-        "../envs/bwamem2_samtools.yaml"
+        str(TAXONOMY_ENVS_DIR / "bwamem2_samtools.yaml")
     wildcard_constraints:
         marker=TAXONOMY_ASSEMBLY_MARKER_PATTERN
     input:
