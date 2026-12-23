@@ -1,8 +1,10 @@
 rule preprocess_habitat_taxonomy:
-    conda:
-        str(SHARED_ENVS_DIR / "krakentools.yaml")
     message:
         "[KrakenTools] Extracting shared glacier-order reads from {wildcards.sample}"
+
+    conda:
+        str(SHARED_ENVS_DIR / "krakentools.yaml")
+
     input:
         read_1=lambda wc: grouped_ssu_read(
             wc.sample,
@@ -16,19 +18,20 @@ rule preprocess_habitat_taxonomy:
             2,
             results_dir=RESULTS_DIR,
         ),
-        report=f"{TAXONOMY_DIR}/{{sample}}/SSU/silva/kraken/{{sample}}.silva.k2report",
-        kraken=f"{TAXONOMY_DIR}/{{sample}}/SSU/silva/kraken/{{sample}}.silva.kraken",
+        report=f"{TAXONOMY_READ_DIR}/{{sample}}/SSU/silva/kraken/{{sample}}.silva.k2report",
+        kraken=f"{TAXONOMY_READ_DIR}/{{sample}}/SSU/silva/kraken/{{sample}}.silva.kraken",
         taxids=config["Habitat_refinement"]["Glacier"]["order_taxids"],
+
     output:
         read_1=f"{HABITAT_ANALYSIS_DIR}/{{sample}}/Glacier/grouped_reads/{{sample}}.glacial_orders_R1.fastq.gz",
         read_2=f"{HABITAT_ANALYSIS_DIR}/{{sample}}/Glacier/grouped_reads/{{sample}}.glacial_orders_R2.fastq.gz",
+
     log:
-        stdout=f"{HABITAT_ANALYSIS_DIR}/{{sample}}/Glacier/logs/{{sample}}.preprocess_habitat_taxonomy.log",
+        stdout=f"{HABITAT_ANALYSIS_DIR}/{{sample}}/Glacier/logs/{{sample}}.preprocess_habitat_taxonomy.log"
+
     shell:
         r"""
         set -euo pipefail
-
-        mkdir -p $(dirname {output.read_1})
 
         (
             # Reject empty files and nonnumeric taxids.
@@ -48,29 +51,29 @@ rule preprocess_habitat_taxonomy:
                     }}
                     exit invalid
                 }}
-            ' {input.taxids}
+            ' {input.taxids:q}
 
             mapfile -t taxids < <(
-                sed 's/\r$//' {input.taxids} | LC_ALL=C sort -u
+                sed 's/\r$//' {input.taxids:q} | LC_ALL=C sort -u
             )
 
             extract_kraken_reads.py \
-                -k {input.kraken} \
-                -r {input.report} \
-                -s1 {input.read_1} \
-                -s2 {input.read_2} \
+                -k {input.kraken:q} \
+                -r {input.report:q} \
+                -s1 {input.read_1:q} \
+                -s2 {input.read_2:q} \
                 -t "${{taxids[@]}}" \
                 --include-children \
                 --fastq-output \
                 --max 10000000000 \
-                -o {output.read_1}.tmp.fastq \
-                -o2 {output.read_2}.tmp.fastq
+                -o {output.read_1:q}.tmp.fastq \
+                -o2 {output.read_2:q}.tmp.fastq
 
-            gzip -c {output.read_1}.tmp.fastq > {output.read_1}
-            gzip -c {output.read_2}.tmp.fastq > {output.read_2}
+            gzip -c {output.read_1:q}.tmp.fastq > {output.read_1:q}
+            gzip -c {output.read_2:q}.tmp.fastq > {output.read_2:q}
 
             rm -- \
-                {output.read_1}.tmp.fastq \
-                {output.read_2}.tmp.fastq
-        ) > {log.stdout} 2>&1
+                {output.read_1:q}.tmp.fastq \
+                {output.read_2:q}.tmp.fastq
+        ) > {log.stdout:q} 2>&1
         """

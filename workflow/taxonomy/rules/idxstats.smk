@@ -1,38 +1,46 @@
 rule taxonomy_bwamem2_idxstats:
     conda:
         str(TAXONOMY_ENVS_DIR / "bwamem2_samtools.yaml")
+
     wildcard_constraints:
         marker=TAXONOMY_ASSEMBLY_MARKER_PATTERN
+
     input:
         bam=rules.taxonomy_bwamem2_mem.output.bam
+
     output:
         stats=f"{TAXONOMY_ASSEMBLY_DIR}/{{sample}}/{{marker}}/alignment/{{sample}}.idxstats.tsv"
+
     log:
-        stderr=f"{TAXONOMY_ASSEMBLY_DIR}/{{sample}}/{{marker}}/logs/{{sample}}.idxstats.log"
+        stdout=f"{TAXONOMY_ASSEMBLY_DIR}/{{sample}}/{{marker}}/logs/{{sample}}.idxstats.log"
+
     shell:
         r"""
         set -euo pipefail
-        mkdir -p "$(dirname "{output.stats}")" "$(dirname "{log.stderr}")"
-        samtools idxstats "{input.bam}" > "{output.stats}" 2> "{log.stderr}"
+
+        samtools idxstats {input.bam:q} > {output.stats:q} 2> {log.stdout:q}
         """
+
 
 rule taxonomy_contig_count_matrix:
     wildcard_constraints:
         marker=TAXONOMY_ASSEMBLY_MARKER_PATTERN
+
     input:
         stats=lambda wc: expand(
             f"{TAXONOMY_ASSEMBLY_DIR}/{{sample}}/{wc.marker}/alignment/{{sample}}.idxstats.tsv",
             sample=SAMPLES,
         )
+
     output:
         matrix=f"{TAXONOMY_ASSEMBLY_DIR}/summary/{{marker}}/matrices/contig_counts.tsv"
+
     shell:
         r"""
         set -euo pipefail
-        mkdir -p "$(dirname "{output.matrix}")"
+
         awk '
             BEGIN {{ FS = OFS = "\t" }}
-
             FNR == 1 {{
                 file++
                 row = 0
@@ -41,9 +49,7 @@ rule taxonomy_contig_count_matrix:
                 sub(/\.idxstats\.tsv$/, "", sample)
                 samples[file] = sample
             }}
-
             $1 == "*" {{ next }}
-
             {{
                 row++
                 if (file == 1) {{
@@ -57,7 +63,6 @@ rule taxonomy_contig_count_matrix:
                 counts[row, file] = $3
                 rows[file] = row
             }}
-
             END {{
                 if (failed) exit 1
                 if (file != ARGC - 1 || n_contigs == 0) {{
@@ -70,16 +75,14 @@ rule taxonomy_contig_count_matrix:
                         exit 1
                     }}
                 }}
-
                 printf "%s", "ContigID"
                 for (i = 1; i <= file; i++) printf "\t%s", samples[i]
                 printf "\n"
-
                 for (row = 1; row <= n_contigs; row++) {{
                     printf "%s", contigs[row]
                     for (i = 1; i <= file; i++) printf "\t%s", counts[row, i]
                     printf "\n"
                 }}
             }}
-        ' {input.stats:q} > "{output.matrix}"
+        ' {input.stats:q} > {output.matrix:q}
         """

@@ -7,31 +7,34 @@ rule metarib_sample_reads:
         target=COASSEMBLY_TARGET_PATTERNS["metarib"],
         sample="(?:" + "|".join(re.escape(sample) for sample in SAMPLES) + ")",
         read="1|2"
+
     input:
         reads=f"{RNA_CLASSIFIED_DIR}/{{sample}}/{{target}}/{{sample}}_{{target}}_{{read}}.fastq.gz"
+
     output:
         reads=f"{ASSEMBLY_DIR}/coassembly/{{target}}/metarib/data/{{sample}}.{{read}}.fq"
+
     threads:
         1
+
     shell:
         r"""
         set -euo pipefail
 
-        mkdir -p "$(dirname "{output.reads}")"
-
-        gzip -dc "{input.reads}" > "{output.reads}"
+        gzip -dc {input.reads:q} > {output.reads:q}
         """
-
 
 ################################################################################
 # 2. CONCATENATE READS AND WRITE SAMPLE LIST
 ################################################################################
 
 rule metarib_prepare_reads:
-    wildcard_constraints:
-        target=COASSEMBLY_TARGET_PATTERNS["metarib"]
     message:
         "[MetaRib] Preparing pooled {wildcards.target} reads"
+
+    wildcard_constraints:
+        target=COASSEMBLY_TARGET_PATTERNS["metarib"]
+
     input:
         r1=lambda wc: expand(
             f"{ASSEMBLY_DIR}/coassembly/{wc.target}/metarib/data/{{sample}}.1.fq",
@@ -41,17 +44,17 @@ rule metarib_prepare_reads:
             f"{ASSEMBLY_DIR}/coassembly/{wc.target}/metarib/data/{{sample}}.2.fq",
             sample=SAMPLES,
         )
+
     output:
         r1=f"{ASSEMBLY_DIR}/coassembly/{{target}}/metarib/data/all.1.fq",
         r2=f"{ASSEMBLY_DIR}/coassembly/{{target}}/metarib/data/all.2.fq",
         samples=f"{ASSEMBLY_DIR}/coassembly/{{target}}/metarib/data/samples.list.txt"
+
     threads:
         1
+
     run:
         import shutil
-
-        Path(output.r1).parent.mkdir(parents=True, exist_ok=True)
-
         for sources, destination in [
             (input.r1, output.r1),
             (input.r2, output.r2),
@@ -60,7 +63,6 @@ rule metarib_prepare_reads:
                 for source in sources:
                     with open(source, "rb") as reads:
                         shutil.copyfileobj(reads, merged)
-
         with open(output.samples, "w") as handle:
             for sample in SAMPLES:
                 handle.write(f"{sample}\n")
@@ -70,16 +72,21 @@ rule metarib_prepare_reads:
 ################################################################################
 
 rule metarib_prepare_config:
-    conda:
-        str(ASSEMBLY_ENVS_DIR / "metarib.yaml")
-    wildcard_constraints:
-        target=COASSEMBLY_TARGET_PATTERNS["metarib"]
     message:
         "[MetaRib] Creating configuration for {wildcards.target}"
+
+    conda:
+        str(ASSEMBLY_ENVS_DIR / "metarib.yaml")
+
+    wildcard_constraints:
+        target=COASSEMBLY_TARGET_PATTERNS["metarib"]
+
     input:
         reference=config["reconstruction"]["metarib"]["EM_REF"]
+
     output:
         cfg=f"{ASSEMBLY_DIR}/coassembly/{{target}}/metarib/MetaRib.cfg"
+
     params:
         project=f"{ASSEMBLY_DIR}/coassembly/{{target}}/metarib",
         sampling_num=config["reconstruction"]["metarib"].get("SAMPLING_NUM", 1000000),
@@ -90,22 +97,23 @@ rule metarib_prepare_config:
         cls_para=config["reconstruction"]["metarib"]["CLS_PARA"],
         min_cov=config["reconstruction"]["metarib"].get("MIN_COV", 2),
         min_per=config["reconstruction"]["metarib"].get("MIN_PER", 80)
+
     threads:
         config["reconstruction"]["metarib"].get("threads", 12)
+
     log:
         stdout=f"{ASSEMBLY_DIR}/coassembly/{{target}}/logs/metarib/config_file.log"
+
     shell:
         r"""
         set -euo pipefail
 
-        mkdir -p "{params.project}" "$(dirname "{log.stdout}")"
-
-        project=$(realpath "{params.project}")
-        em_ref=$(realpath "{params.em_ref}")
-        em_bt=$(realpath -m "{params.em_bt}")
+        project=$(realpath {params.project:q})
+        em_ref=$(realpath {params.em_ref:q})
+        em_bt=$(realpath -m {params.em_bt:q})
         em_path=$(command -v emirge_amplicon.py)
         bb_path="$CONDA_PREFIX/bin"
-
+        
         (
             printf '%s\n' '[BASE]'
             printf 'PROJECT_DIR : %s\n' "$project"
@@ -127,9 +135,9 @@ rule metarib_prepare_config:
             printf '%s\n' '[FILTER]'
             printf 'MIN_COV : %s\n' "{params.min_cov}"
             printf 'MIN_PER : %s\n' "{params.min_per}"
-        ) > "{output.cfg}"
-
-        cp "{output.cfg}" "{log.stdout}"
+        ) > {output.cfg:q}
+        
+        cp {output.cfg:q} {log.stdout:q}
         """
 
 ################################################################################
@@ -137,12 +145,15 @@ rule metarib_prepare_config:
 ################################################################################
 
 rule metarib_coassembly:
-    conda:
-        str(ASSEMBLY_ENVS_DIR / "metarib.yaml")
-    wildcard_constraints:
-        target=COASSEMBLY_TARGET_PATTERNS["metarib"]
     message:
         "[MetaRib] Co-assembling {wildcards.target} reads across all samples"
+
+    conda:
+        str(ASSEMBLY_ENVS_DIR / "metarib.yaml")
+
+    wildcard_constraints:
+        target=COASSEMBLY_TARGET_PATTERNS["metarib"]
+
     input:
         r1=f"{ASSEMBLY_DIR}/coassembly/{{target}}/metarib/data/all.1.fq",
         r2=f"{ASSEMBLY_DIR}/coassembly/{{target}}/metarib/data/all.2.fq",
@@ -157,26 +168,28 @@ rule metarib_coassembly:
             sample=SAMPLES,
         ),
         script=f"{workflow.basedir}/reconstruction/scripts/run_MetaRib.py"
+
     output:
         native_fasta=f"{ASSEMBLY_DIR}/coassembly/{{target}}/metarib/MetaRib/Abundance/all.dedup.filtered.fasta",
         link_transcript=f"{ASSEMBLY_DIR}/coassembly/{{target}}/{{target}}_transcripts.fasta"
+
     threads:
         config["reconstruction"]["metarib"].get("threads", 12)
+
     log:
         stdout=f"{ASSEMBLY_DIR}/coassembly/{{target}}/logs/metarib/metarib.log",
         time=f"{ASSEMBLY_DIR}/coassembly/{{target}}/benchmarks/metarib_time.txt"
+
     benchmark:
-        f"{ASSEMBLY_DIR}/coassembly/{{target}}/benchmarks/metarib_benchmark.txt"
+        f"{ASSEMBLY_DIR}/coassembly/{{target}}/benchmarks/metarib_benchmark.tsv"
+
     shell:
         r"""
         set -euo pipefail
 
-        mkdir -p $(dirname {output.link_transcript})
-
-        /usr/bin/time -v -o {log.time} \
-            python2 {input.script} \
-                -cfg {input.cfg} \
-                > {log.stdout} 2>&1
-
-        ln -sfn $(realpath {output.native_fasta}) {output.link_transcript}
+        /usr/bin/time -v -o {log.time:q} \
+            python2 {input.script:q} \
+                -cfg {input.cfg:q} \
+                > {log.stdout:q} 2>&1
+        ln -sfn "$(realpath -- {output.native_fasta:q})" {output.link_transcript:q}
         """

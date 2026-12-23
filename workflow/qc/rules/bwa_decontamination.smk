@@ -1,102 +1,121 @@
 rule bwa_contaminants:
-    conda:
-        str(QC_ENVS_DIR/"bwa.yaml")
     message:
         "[BWA] decontaminate {wildcards.sample}"
+
+    conda:
+        str(QC_ENVS_DIR / "bwa.yaml")
+
     input:
         trim_r1=f"{QC_DIR}/{{sample}}/trimmed/{{sample}}_R1.fastq.gz",
         trim_r2=f"{QC_DIR}/{{sample}}/trimmed/{{sample}}_R2.fastq.gz"
+
     output:
         aligned=f"{QC_DIR}/{{sample}}/decontamination/{{sample}}_aligned_contaminants.sam",
-    log:
-        stdout=f"{QC_DIR}/{{sample}}/logs/aligned_contaminants.log"
-    benchmark:
-        f"{QC_DIR}/{{sample}}/benchmarks/{{sample}}_bwa_aligned_contaminants.txt"
+
     params:
         genome=config["qc"]["bwa_contaminants"]["database"],
+
     threads:
         config["qc"]["bwa_contaminants"]["threads"]
+
+    log:
+        stdout=f"{QC_DIR}/{{sample}}/logs/aligned_contaminants.log"
+
+    benchmark:
+        f"{QC_DIR}/{{sample}}/benchmarks/{{sample}}_bwa_aligned_contaminants.tsv"
+
     shell:
         r"""
         set -euo pipefail
-        mkdir -p $(dirname {output.aligned})
 
         bwa-mem2 mem \
             -t {threads} \
-            {params.genome} \
-            {input.trim_r1} \
-            {input.trim_r2} \
-            -o {output.aligned} \
-            > {log.stdout} 2>&1
+            {params.genome:q} \
+            {input.trim_r1:q} \
+            {input.trim_r2:q} \
+            -o {output.aligned:q} \
+            > {log.stdout:q} 2>&1
         """
 
 rule contamination_source_ids:
-    conda:
-        str(QC_ENVS_DIR/"bwa.yaml")
     message:
         "[BWA] identify contaminant reads for {wildcards.sample}"
+
+    conda:
+        str(QC_ENVS_DIR / "bwa.yaml")
+
     input:
         aligned=f"{QC_DIR}/{{sample}}/decontamination/{{sample}}_aligned_contaminants.sam",
+
     output:
         contaminants_id=f"{QC_DIR}/{{sample}}/decontamination/{{sample}}_contaminants_id.txt",
-    log:
-        stdout=f"{QC_DIR}/{{sample}}/logs/contamination_source_ids.log"
-    benchmark:
-        f"{QC_DIR}/{{sample}}/benchmarks/contamination_source_ids.txt"
+
     params:
         filters=config["qc"]["contamination_source_ids"]["options"],
         script=f"{workflow.basedir}/qc/scripts/dehosting.sh",
+
+    log:
+        stdout=f"{QC_DIR}/{{sample}}/logs/contamination_source_ids.log"
+
+    benchmark:
+        f"{QC_DIR}/{{sample}}/benchmarks/contamination_source_ids.tsv"
+
     shell:
         r"""
         set -euo pipefail
-        mkdir -p $(dirname {output.contaminants_id})
 
-        {params.script} \
-          -i {input.aligned} \
-          -o {output.contaminants_id} \
-          {params.filters} \
-          > {log.stdout} 2>&1
+        {params.script:q} \
+            -i {input.aligned:q} \
+            -o {output.contaminants_id:q} \
+            {params.filters} \
+            > {log.stdout:q} 2>&1
         """
 
 #Consider that the decontamination is currently limitied to paired-end reads, as the contaminant read ids are extracted from the aligned paired-end reads, and then used to filter both R1 and R2. 
 #If we want to decontaminate single-end reads, we would need to modify the workflow to handle single-end data separately, and ensure that the read ids are correctly extracted and used for filtering.
 
 rule decontamination:
-    conda:
-        str(SHARED_ENVS_DIR / "seqkit.yaml")
     message:
         "[Seqkit] decontaminate {wildcards.sample}"
+
+    conda:
+        str(SHARED_ENVS_DIR / "seqkit.yaml")
+
     input:
         trim_r1=f"{QC_DIR}/{{sample}}/trimmed/{{sample}}_R1.fastq.gz",
         trim_r2=f"{QC_DIR}/{{sample}}/trimmed/{{sample}}_R2.fastq.gz",
         read_ids=f"{QC_DIR}/{{sample}}/decontamination/{{sample}}_contaminants_id.txt"
+
     output:
         cleaned_r1=f"{QC_DIR}/{{sample}}/decontamination/{{sample}}_R1.cleaned.fastq.gz",
         cleaned_r2=f"{QC_DIR}/{{sample}}/decontamination/{{sample}}_R2.cleaned.fastq.gz",
-    log:
-        stdout=f"{QC_DIR}/{{sample}}/logs/decontamination.log"
-    benchmark:
-        f"{QC_DIR}/{{sample}}/benchmarks/{{sample}}_decontamination.txt"
+
     threads:
         config["qc"]["decontamination"]["threads"]
+
+    log:
+        stdout=f"{QC_DIR}/{{sample}}/logs/decontamination.log"
+
+    benchmark:
+        f"{QC_DIR}/{{sample}}/benchmarks/{{sample}}_decontamination.tsv"
+
     shell:
         r"""
         set -euo pipefail
-        mkdir -p $(dirname {output.cleaned_r1})
 
         seqkit grep \
-            -f {input.read_ids} \
+            -f {input.read_ids:q} \
             -v \
             --threads {threads} \
-            {input.trim_r1} \
-            -o {output.cleaned_r1} \
-            2> {log.stdout}
+            {input.trim_r1:q} \
+            -o {output.cleaned_r1:q} \
+            2> {log.stdout:q}
 
         seqkit grep \
-            -f {input.read_ids} \
+            -f {input.read_ids:q} \
             -v \
             --threads {threads} \
-            {input.trim_r2} \
-            -o {output.cleaned_r2} \
-            2>> {log.stdout}
+            {input.trim_r2:q} \
+            -o {output.cleaned_r2:q} \
+            2>> {log.stdout:q}
         """

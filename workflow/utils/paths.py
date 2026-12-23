@@ -39,6 +39,7 @@ def build_paths(results_dir, workflow_dir) -> Dict[str, Path]:
     TAXONOMY_DIR: Path = RESULTS_DIR / "Taxonomy_Profiling"
     TAXONOMY_READ_DIR: Path = TAXONOMY_DIR / "read_based"
     TAXONOMY_ASSEMBLY_DIR: Path = TAXONOMY_DIR / "assembly_based"
+    TAXONOMY_SCRIPTS_DIR = base / "taxonomy" / "scripts"
 
     # Phylogeny
     PHYLOGENY_DIR: Path = RESULTS_DIR / "Phylogeny"
@@ -88,6 +89,7 @@ def build_paths(results_dir, workflow_dir) -> Dict[str, Path]:
         "TAXONOMY_DIR": TAXONOMY_DIR,
         "TAXONOMY_READ_DIR": TAXONOMY_READ_DIR,
         "TAXONOMY_ASSEMBLY_DIR": TAXONOMY_ASSEMBLY_DIR,
+        "TAXONOMY_SCRIPTS_DIR": TAXONOMY_SCRIPTS_DIR,
         "PHYLOGENY_DIR": PHYLOGENY_DIR,
         "PHYLOGENY_SCRIPTS_DIR": PHYLOGENY_SCRIPTS_DIR,
         "HABITAT_ANALYSIS_DIR": HABITAT_ANALYSIS_DIR,

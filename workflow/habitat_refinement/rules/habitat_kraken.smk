@@ -1,8 +1,10 @@
 rule habitat_kraken2:
-    conda:
-        str(SHARED_ENVS_DIR / "kraken2.yaml")
     message:
         "[Kraken2] Classifying {wildcards.habitat} reads from {wildcards.sample} against {wildcards.database}"
+
+    conda:
+        str(SHARED_ENVS_DIR / "kraken2.yaml")
+
     input:
         read_1=lambda wc: habitat_read_1(
             wc,
@@ -12,13 +14,11 @@ rule habitat_kraken2:
             wc,
             results_dir=RESULTS_DIR,
         ),
+
     output:
         report=f"{HABITAT_ANALYSIS_DIR}/{{sample}}/{{habitat}}/{{database}}/kraken/{{sample}}.{{database}}.k2report",
         kraken=f"{HABITAT_ANALYSIS_DIR}/{{sample}}/{{habitat}}/{{database}}/kraken/{{sample}}.{{database}}.kraken",
-    log:
-        stdout=f"{HABITAT_ANALYSIS_DIR}/{{sample}}/{{habitat}}/{{database}}/logs/{{sample}}.{{database}}.kraken2.log",
-    benchmark:
-        f"{HABITAT_ANALYSIS_DIR}/{{sample}}/{{habitat}}/{{database}}/benchmarks/{{sample}}.{{database}}.kraken2.txt"
+
     params:
         db=lambda wc: habitat_kraken_db(
             wc,
@@ -28,25 +28,31 @@ rule habitat_kraken2:
             wc,
             config=config,
         ),
+
     threads:
         lambda wc: habitat_kraken_threads(
             wc,
             config=config,
         )
+
+    log:
+        stdout=f"{HABITAT_ANALYSIS_DIR}/{{sample}}/{{habitat}}/{{database}}/logs/{{sample}}.{{database}}.kraken2.log"
+
+    benchmark:
+        f"{HABITAT_ANALYSIS_DIR}/{{sample}}/{{habitat}}/{{database}}/benchmarks/{{sample}}.{{database}}.kraken2.tsv"
+
     shell:
         r"""
         set -euo pipefail
 
-        mkdir -p $(dirname {output.report})
-
         kraken2 \
-          --db {params.db} \
-          --threads {threads} \
-          --report {output.report} \
-          --output {output.kraken} \
-          --paired \
-          {input.read_1} \
-          {input.read_2} \
-          {params.options} \
-          > "{log.stdout}" 2>&1
+            --db {params.db:q} \
+            --threads {threads} \
+            --report {output.report:q} \
+            --output {output.kraken:q} \
+            --paired \
+            {input.read_1:q} \
+            {input.read_2:q} \
+            {params.options} \
+            > {log.stdout:q} 2>&1
         """
