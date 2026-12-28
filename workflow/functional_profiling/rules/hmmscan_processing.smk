@@ -1,6 +1,52 @@
 from pathlib import Path
 
 ################################################################################
+# HMMER SOFTWARE VERSION
+################################################################################
+
+# Record the installed HMMER version and ensure that its Conda environment
+# is referenced during initial DAG construction.
+#
+# The hmmscan_chunk jobs are dynamically discovered following checkpoint
+# evaluation. Without an initial reference to this environment, Snakemake
+# was observed to incorrectly report software environment changes during
+# subsequent executions of an unchanged workflow.
+#
+# This rule preserves checkpoint-based parallelisation and default software
+# environment provenance tracking.
+#
+# Observed with Snakemake 9.22.0 and 9.27.2.
+# Workaround validated with Snakemake 9.22.0.
+
+rule hmmscan_version:
+    message:
+        "[HMMER] Record hmmscan software version"
+
+    conda:
+        str(FUNCTIONAL_ENVS_DIR / "hmmer.yaml")
+
+    output:
+        version=f"{FUNCTION_DIR}/versions/hmmscan.txt"
+
+    log:
+        stdout=f"{FUNCTION_DIR}/hmmscan/logs/hmmscan_version.log"
+
+    benchmark:
+        f"{FUNCTION_DIR}/hmmscan/benchmarks/hmmscan_version.benchmark.tsv"
+
+    threads:
+        1
+
+    shell:
+        r"""
+        set -euo pipefail
+
+        hmmscan -h \
+            > {output.version:q} \
+            2> {log.stdout:q}
+        """
+
+################################################################################
 # SPLIT TRANSDECODER CANDIDATE PROTEINS
 ################################################################################
 

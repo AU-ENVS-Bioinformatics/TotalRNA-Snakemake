@@ -1,4 +1,4 @@
-names: infernal
+name: infernal
 channels:
   - conda-forge
   - bioconda

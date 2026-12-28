@@ -96,3 +96,4 @@ rule transdecoder_predict:
         ln -sfn "$(realpath -- "$TD_PREFIX.pep")" {output.pep:q}
         ln -sfn "$(realpath -- "$TD_PREFIX.cds")" {output.cds:q}
         ln -sfn "$(realpath -- "$TD_PREFIX.gff3")" {output.gff:q}
+        """

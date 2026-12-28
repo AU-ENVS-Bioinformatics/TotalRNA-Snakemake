@@ -136,4 +136,13 @@ def reconstruction_outputs(
                 f"{results_dir}/Assembly/cross_assembly/concatenated/ITS/cross_sample_ITS.fasta"
             )
 
+    # Register the Infernal environment during initial DAG construction
+    # whenever Rfam-based postprocessing is requested.
+    if any(
+        output.endswith("_rfam_hits.tbl")
+        for output in outputs
+    ):
+        outputs.append(
+            f"{results_dir}/Assembly/versions/cmsearch.txt"
+        )
     return outputs

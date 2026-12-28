@@ -8,6 +8,52 @@ reconstruction/rules/coassembly_postprocessing.smk. It preserves the merged
 import os
 from snakemake.io import glob_wildcards
 
+################################################################################
+# INFERNAL SOFTWARE VERSION
+################################################################################
+
+# Record the installed Infernal version and ensure that its Conda environment
+# is referenced during initial DAG construction.
+#
+# The assembly_cmsearch_chunk jobs are dynamically discovered following
+# checkpoint evaluation. Without an initial reference to this environment,
+# Snakemake was observed to incorrectly report software environment changes
+# during subsequent executions of an unchanged workflow.
+#
+# This rule preserves checkpoint-based parallelisation and default software
+# environment provenance tracking.
+#
+# Observed with Snakemake 9.22.0 and 9.27.2.
+# Workaround validated with Snakemake 9.22.0.
+
+rule assembly_cmsearch_version:
+    message:
+        "[Infernal] Record cmsearch software version"
+
+    conda:
+        str(ASSEMBLY_ENVS_DIR / "infernal.yaml")
+
+    output:
+        version=f"{ASSEMBLY_DIR}/versions/cmsearch.txt"
+
+    log:
+        stdout=f"{ASSEMBLY_DIR}/logs/cmsearch_version.log"
+
+    benchmark:
+        f"{ASSEMBLY_DIR}/benchmarks/cmsearch_version.benchmark.tsv"
+
+    threads:
+        1
+
+    shell:
+        r"""
+        set -euo pipefail
+
+        cmsearch -h \
+            > {output.version:q} \
+            2> {log.stdout:q}
+        """
+
 checkpoint assembly_cmsearch_split:
     message:
         "[SeqKit] Splitting {wildcards.assembly}/{wildcards.target} for Rfam cmsearch"

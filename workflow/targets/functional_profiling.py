@@ -86,6 +86,7 @@ def assembly_based_functional_profiling_outputs(
     config: dict,
 ) -> List[str]:
     """Return ORF, annotation, and Salmon matrix outputs."""
+
     if not assembly_based_enabled(config):
         return []
 
@@ -98,6 +99,7 @@ def assembly_based_functional_profiling_outputs(
     ]
 
     if config["functional_profiling"]["ORF_predictor"] == "transdecoder":
+
         outputs += [
             (
                 f"{functional_dir}/diamond/transdecoder/"
@@ -105,6 +107,11 @@ def assembly_based_functional_profiling_outputs(
             ),
             f"{functional_dir}/hmmscan/merged/pfam.domtblout",
         ]
+
+        # Register the HMMER environment during initial DAG construction.
+        outputs.append(
+            f"{functional_dir}/versions/hmmscan.txt"
+        )
 
     outputs.append(
         f"{functional_dir}/eggnog/eggnog.emapper.annotations"
