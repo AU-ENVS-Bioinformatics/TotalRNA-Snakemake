@@ -44,6 +44,7 @@ rule iqtree_ssu:
                 -pre {params.prefix:q} \
                 -T {threads} \
                 {params.options} \
+                -redo \
                 -seed {params.seed} \
                 > {log.stdout:q} 2>&1
         """
