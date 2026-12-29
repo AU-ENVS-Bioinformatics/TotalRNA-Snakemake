@@ -5,8 +5,14 @@ from snakemake.common.configfile import load_configfile
 from snakemake.utils import update_config
 
 from utils.paths import build_paths
-from targets.silva import silva_outputs
 
+from targets.contaminants import (
+    selected_sources,
+    catalogue_plan,
+    contaminants_outputs,
+)
+
+from targets.silva import silva_outputs
 
 ################################################################################
 # MAIN CONFIGURATION
@@ -87,13 +93,44 @@ def load_module_config(module_name: str) -> None:
 
     print(f"[CONFIG] Loaded {module_name} config: {path}")
 
-
 ################################################################################
 # DATABASE TARGETS
 ################################################################################
 
 FINAL_TARGETS: List[str] = []
 
+################################################################################
+# CONTAMINATION DATABASE
+################################################################################
+
+if MODULES.get("contaminants", False):
+
+    load_module_config("contaminants")
+
+    QC_DB = DATABASE_ROOT / "Contamination"
+
+    QC_SOURCES = selected_sources(config)
+
+    QC_CONCAT_INPUTS, QC_CATALOGUE, QC_INDEX_FILES = catalogue_plan(
+        database_root=DATABASE_ROOT,
+        config=config,
+        sources=QC_SOURCES,
+    )
+
+    print(f"[CONTAMINANTS] Directory: {QC_DB}")
+    print(f"[CONTAMINANTS] Enabled sources: {list(QC_SOURCES)}")
+    print(f"[CONTAMINANTS] Number of sources: {len(QC_SOURCES)}")
+    print(f"[CONTAMINANTS] Catalogue inputs: {QC_CONCAT_INPUTS}")
+    print(f"[CONTAMINANTS] Catalogue: {QC_CATALOGUE}")
+    print(f"[CONTAMINANTS] BWA-MEM2 index: {bool(QC_INDEX_FILES)}")
+
+    include: "rules/contaminants.smk"
+    include: "rules/bwa_index.smk"
+
+    FINAL_TARGETS += contaminants_outputs(
+        database_root=DATABASE_ROOT,
+        config=config,
+    )
 
 ################################################################################
 # SILVA DATABASE

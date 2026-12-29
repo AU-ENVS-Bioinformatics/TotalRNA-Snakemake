@@ -1,6 +1,11 @@
 name: download
 channels:
   - conda-forge
+  - nodefaults
 dependencies:
   - python=3.11
   - curl
+  - gzip
+  - unzip
+  - coreutils
+  - grep

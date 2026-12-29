@@ -1,0 +1,53 @@
+######################################################
+##### Contamination reference database           #####
+######################################################
+
+contaminants:
+
+  # References included in the concatenated catalogue.
+  concat:
+    - human.T2T-CHM13v2.0
+    - phix
+  #concat: [human.T2T-CHM13v2.0, phix]
+  # Build BWA-MEM2 index of concatenated catalogue.
+  bwa_index: true
+
+  contamination_sources:
+
+    # Human reference sequences
+    human:
+
+      T2T-CHM13v2.0:
+        enabled: true
+        url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/009/914/755/GCF_009914755.1_T2T-CHM13v2.0/GCF_009914755.1_T2T-CHM13v2.0_genomic.fna.gz"
+
+      GRCh38:
+        enabled: false
+        url: "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.39_GRCh38.p13/GCF_000001405.39_GRCh38.p13_genomic.fna.gz"
+
+      HLA_nucleotide:
+        enabled: true
+        url: "https://raw.githubusercontent.com/ANHIG/IMGTHLA/Latest/hla_nuc.fasta"
+
+      HLA_genomic:
+        enabled: false
+        url: "https://raw.githubusercontent.com/ANHIG/IMGTHLA/Latest/hla_gen.fasta.zip"
+
+    # Escherichia phage phiX174
+    phix:
+      enabled: true
+      url: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_001422.1&rettype=fasta&retmode=text"
+
+    # Chloroplast reference sequences
+    chloroplast:
+      enabled: false
+      url: null
+
+    # Mitochondrial reference sequences
+    mitochondrion:
+      enabled: false
+      url: null
+    
+    lab_organisms:
+      enabled: false
+      url: null
