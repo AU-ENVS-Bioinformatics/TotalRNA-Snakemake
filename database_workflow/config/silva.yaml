@@ -1,0 +1,20 @@
+silva:
+
+  version: "138.2"
+
+  kraken_version: "2.1.6"
+
+  run:
+
+    fasta:
+      SSU: true
+      LSU: false
+
+    kraken:
+      SSU: true
+
+    decompress: true
+
+    domain: true
+
+    blastdb: true

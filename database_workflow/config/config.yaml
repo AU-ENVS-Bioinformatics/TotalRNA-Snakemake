@@ -1,0 +1,20 @@
+# Root directory for all reference databases.
+database_root: /data_2/rasmus/db_dev/TotalRNA #/data_2/Databases/TotalRNA
+
+# Enable individual database modules.
+modules:
+  silva: true
+  pr2: false
+  unite: false
+  rfam: false
+  pfam: false
+  eggnog: false
+
+# Module-specific configuration files.
+module_config_files:
+  silva: silva.yaml
+  pr2: pr2.yaml
+  unite: unite.yaml
+  rfam: rfam.yaml
+  pfam: pfam.yaml
+  eggnog: eggnog.yaml

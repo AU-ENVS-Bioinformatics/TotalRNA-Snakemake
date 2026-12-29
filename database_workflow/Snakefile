@@ -1,0 +1,149 @@
+from pathlib import Path
+from typing import List
+
+from snakemake.common.configfile import load_configfile
+from snakemake.utils import update_config
+
+from utils.paths import build_paths
+from targets.silva import silva_outputs
+
+
+################################################################################
+# MAIN CONFIGURATION
+################################################################################
+
+CLI_CONFIGFILES = [
+    Path(path).expanduser().resolve()
+    for path in workflow.configfiles
+]
+
+if len(CLI_CONFIGFILES) > 1:
+    raise ValueError(
+        "Pass exactly one main configuration file with --configfile."
+    )
+
+if CLI_CONFIGFILES:
+    MAIN_CONFIG_PATH = CLI_CONFIGFILES[0]
+
+else:
+    MAIN_CONFIG_PATH = (
+        Path(workflow.basedir) / "config" / "config.yaml"
+    ).resolve()
+
+    configfile: str(MAIN_CONFIG_PATH)
+
+
+################################################################################
+# DIRECTORY PATHS
+################################################################################
+
+globals().update(
+    build_paths(
+        config["database_root"],
+        workflow.basedir,
+    )
+)
+
+MODULES = config.get("modules", {})
+
+MODULE_CONFIG_FILES = config.get(
+    "module_config_files", {}
+)
+
+print(f"[CONFIG] Main configuration: {MAIN_CONFIG_PATH}")
+print(f"[CONFIG] Database root: {DATABASE_ROOT}")
+
+
+################################################################################
+# MODULE CONFIGURATION
+################################################################################
+
+def load_module_config(module_name: str) -> None:
+    """Load module configuration relative to the main configuration."""
+
+    configured_path = MODULE_CONFIG_FILES.get(
+        module_name,
+        f"{module_name}.yaml",
+    )
+
+    path = Path(configured_path).expanduser()
+
+    if not path.is_absolute():
+        path = MAIN_CONFIG_PATH.parent / path
+
+    path = path.resolve()
+
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"Missing module configuration: {path}"
+        )
+
+    module_config = load_configfile(path)
+
+    update_config(config, module_config)
+
+    if path not in workflow.configfiles:
+        workflow.configfiles.append(path)
+
+    print(f"[CONFIG] Loaded {module_name} config: {path}")
+
+
+################################################################################
+# DATABASE TARGETS
+################################################################################
+
+FINAL_TARGETS: List[str] = []
+
+
+################################################################################
+# SILVA DATABASE
+################################################################################
+
+if MODULES.get("silva", False):
+
+    load_module_config("silva")
+
+    SILVA_CONFIG = config["silva"]
+
+    SILVA_VERSION = SILVA_CONFIG["version"]
+    SILVA_KRAKEN_VERSION = SILVA_CONFIG["kraken_version"]
+
+    SILVA_DIR = DATABASE_ROOT / "SILVA" / SILVA_VERSION
+
+    SILVA_FASTA_TARGETS = [
+        marker
+        for marker, enabled in SILVA_CONFIG["run"]["fasta"].items()
+        if enabled
+    ]
+
+    SILVA_KRAKEN_TARGETS = [
+        marker
+        for marker, enabled in SILVA_CONFIG["run"]["kraken"].items()
+        if enabled
+    ]
+
+    print(f"[SILVA] Version: {SILVA_VERSION}")
+    print(f"[SILVA] Directory: {SILVA_DIR}")
+    print(f"[SILVA] FASTA targets: {SILVA_FASTA_TARGETS}")
+    print(f"[SILVA] Kraken targets: {SILVA_KRAKEN_TARGETS}")
+
+    include: "rules/silva.smk"
+    include: "rules/silva_postprocess.smk"
+    include: "rules/blastdb.smk"
+
+    FINAL_TARGETS += silva_outputs(
+        database_root=DATABASE_ROOT,
+        config=config,
+    )
+
+################################################################################
+# FINAL WORKFLOW TARGETS
+################################################################################
+
+rule all:
+    default_target: True
+
+    input:
+        FINAL_TARGETS
+
+#snakemake --snakefile database_workflow/Snakefile --configfile database_workflow/config/config.yaml --use-conda --cores 4 --rerun-incomplete --keep-going --printshellcmds
