@@ -1,40 +1,34 @@
 import re
 
+
+################################################################################
+# DOWNLOAD CONTAMINATION REFERENCE FASTA
+################################################################################
+
 if QC_SOURCES:
-        
-    ################################################################################
-    # DOWNLOAD CONTAMINATION REFERENCE FASTA
-    ################################################################################
 
     rule contaminants_download:
+        message:
+            "[CONTAMINANTS] Download {wildcards.source}"
+
         conda:
             str(DATABASE_ENVS_DIR / "download.yaml")
 
-        message:
-            "[CONTAMINANTS] Download and prepare {wildcards.source} reference FASTA"
-
         wildcard_constraints:
-            source="|".join(
-                re.escape(source)
-                for source in QC_SOURCES
-            )
+            source="|".join(re.escape(key) for key in QC_SOURCES)
 
         output:
-            fasta=(
-                f"{QC_DB}/sources/{{source}}.fasta"
-            )
-
-        log:
-            stdout=(
-                f"{QC_DB}/logs/{{source}}_download.log"
-            )
-
-        benchmark:
-            f"{QC_DB}/benchmarks/{{source}}_download.benchmark.tsv"
+            fasta=f"{QC_DB}/sources/{{source}}.fasta"
 
         params:
             url=lambda wc: QC_SOURCES[wc.source]["url"],
             archive=lambda wc: QC_SOURCES[wc.source]["archive"]
+
+        log:
+            stdout=f"{QC_DB}/logs/{{source}}_download.log"
+
+        benchmark:
+            f"{QC_DB}/benchmarks/{{source}}_download.benchmark.tsv"
 
         threads:
             1
@@ -42,122 +36,74 @@ if QC_SOURCES:
         shell:
             r"""
             set -euo pipefail
-
             exec > {log.stdout:q} 2>&1
-
-            # Create temporary download directory.
             work=$(mktemp -d {output.fasta:q}.tmp.XXXXXX)
-
             trap 'rm -rf -- "$work"' EXIT
-
-            # Download reference.
             echo "Downloading {wildcards.source}"
-
-            curl \
-                --fail \
-                --location \
-                --silent \
-                --show-error \
-                --retry 5 \
-                --connect-timeout 30 \
-                --output "$work/reference" \
-                -- {params.url:q}
-
-            # Extract or decompress reference.
-            echo "Preparing reference FASTA"
-
-            if [[ {params.archive:q} == "zip" ]]; then
-
-                unzip -p \
-                    "$work/reference" \
-                    '*.fasta' \
-                    > "$work/reference.fasta"
-
+            curl --fail --location --silent --show-error --retry 5 \
+                --connect-timeout 30 --output "$work/raw" -- {params.url:q}
+    
+            if [[ {params.archive:q} == zip ]]; then
+                unzip -p "$work/raw" '*.fasta' > "$work/prepared"
             else
-
-                gzip -dcf \
-                    < "$work/reference" \
-                    > "$work/reference.fasta"
-
+                gzip -dcf < "$work/raw" > "$work/prepared"
             fi
-
-            # Validate FASTA header.
-            if ! head -c 1 "$work/reference.fasta" | grep -q '^>'; then
-
-                echo "ERROR: Expected a FASTA header for {wildcards.source}"
+            if ! head -c 1 "$work/prepared" | grep -q '^>'; then
+                echo "Expected a FASTA header for {wildcards.source}"
                 exit 1
-
             fi
-
-            # Move completed reference into final destination.
-            mv -- \
-                "$work/reference.fasta" \
-                {output.fasta:q}
-
-            echo "Successfully prepared {wildcards.source}"
+            mv -- "$work/prepared" {output.fasta:q}
             """
 
-    ################################################################################
-    # CONCATENATE SELECTED CONTAMINATION REFERENCES
-    ################################################################################
 
-    if QC_CONCAT_INPUTS:
+################################################################################
+# CONCATENATE SELECTED CONTAMINATION REFERENCES
+################################################################################
 
-        rule contaminants_concat:
-            conda:
-                str(DATABASE_ENVS_DIR / "download.yaml")
+if QC_CONCAT_INPUTS:
 
-            message:
-                "[CONTAMINANTS] Concatenate selected references"
+    rule contaminants_concat:
+        message:
+            "[CONTAMINANTS] Concatenate selected references"
 
-            input:
-                fasta=QC_CONCAT_INPUTS
+        conda:
+            str(DATABASE_ENVS_DIR / "download.yaml")
 
-            output:
-                fasta=QC_CATALOGUE
+        input:
+            fasta=QC_CONCAT_INPUTS
 
-            log:
-                stdout=f"{QC_DB}/logs/contaminants_concat.log"
+        output:
+            fasta=f"{QC_DB}/contamination_sources.fasta"
 
-            benchmark:
-                f"{QC_DB}/benchmarks/contaminants_concat.benchmark.tsv"
+        params:
+            source_order=tuple(config["contaminants"]["concat"])
 
-            params:
-                source_order=tuple(config["contaminants"]["concat"])
+        log:
+            stdout=f"{QC_DB}/logs/contaminants_concat.log"
 
-            threads:
-                1
+        benchmark:
+            f"{QC_DB}/benchmarks/contaminants_concat.benchmark.tsv"
 
-            shell:
-                r"""
-                set -euo pipefail
+        threads:
+            1
 
-                exec > {log.stdout:q} 2>&1
+        shell:
+            r"""
+            set -euo pipefail
+            exec > {log.stdout:q} 2>&1
+            tmp=$(mktemp {output.fasta:q}.tmp.XXXXXX)
+            trap 'rm -f -- "$tmp"' EXIT
 
-                tmp=$(mktemp {output.fasta:q}.tmp.XXXXXX)
-
-                trap 'rm -f -- "$tmp"' EXIT
-
-                for ref in {input.fasta:q}; do
-
-                    echo "Adding $ref"
-
-                    if ! head -c 1 "$ref" | grep -q '^>'; then
-
-                        echo "Invalid FASTA header in $ref"
-                        exit 1
-
-                    fi
-
-                    cat -- "$ref" >> "$tmp"
-
-                    if [[ -n "$(tail -c 1 "$ref")" ]]; then
-
-                        printf '\n' >> "$tmp"
-
-                    fi
-
-                done
-
-                mv -- "$tmp" {output.fasta:q}
-                """
+            for ref in {input.fasta:q}; do
+                echo "Adding $ref"
+                if ! head -c 1 "$ref" | grep -q '^>'; then
+                    echo "Invalid FASTA header in $ref"
+                    exit 1
+                fi
+                cat -- "$ref" >> "$tmp"
+                if [[ -n "$(tail -c 1 "$ref")" ]]; then
+                    printf '\n' >> "$tmp"
+                fi
+            done
+            mv -- "$tmp" {output.fasta:q}
+            """

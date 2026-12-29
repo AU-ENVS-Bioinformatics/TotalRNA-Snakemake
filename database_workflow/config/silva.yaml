@@ -1,20 +1,23 @@
 silva:
-
   version: "138.2"
-
   kraken_version: "2.1.6"
 
-  run:
+  references:
+    SSU: true
+    LSU: true
 
-    fasta:
+  kraken:
+    SSU: true
+
+  domain: true
+  blastdb: true
+  concat: true
+
+  sortmerna:
+    indexes:
       SSU: true
-      LSU: false
-
-    kraken:
-      SSU: true
-
-    decompress: true
-
-    domain: true
-
-    blastdb: true
+      LSU: true
+      SSU_LSU: true
+    threads: 1
+    staged_max_pos: 1000
+    combined_max_pos: 500

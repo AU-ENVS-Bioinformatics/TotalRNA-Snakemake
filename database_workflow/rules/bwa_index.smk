@@ -5,14 +5,14 @@
 if QC_INDEX_FILES:
 
     rule contaminants_bwa_index:
-        conda:
-            str(DATABASE_ENVS_DIR / "bwa_mem2.yaml")
-
         message:
             "[CONTAMINANTS] Build BWA-MEM2 index"
 
+        conda:
+            str(DATABASE_ENVS_DIR / "bwa_mem2.yaml")
+
         input:
-            fasta=QC_CATALOGUE
+            fasta=f"{QC_DB}/contamination_sources.fasta"
 
         output:
             QC_INDEX_FILES
@@ -29,8 +29,5 @@ if QC_INDEX_FILES:
         shell:
             r"""
             set -euo pipefail
-
-            bwa-mem2 index \
-                {input.fasta:q} \
-                > {log.stdout:q} 2>&1
+            bwa-mem2 index {input.fasta:q} > {log.stdout:q} 2>&1
             """

@@ -1,6 +1,7 @@
 ################################################################################
-# DECOMPRESS SILVA FASTA
+# DECOMPRESS EACH ENABLED SILVA FASTA
 ################################################################################
+
 rule silva_decompress:
     message:
         "[SILVA] Decompress {wildcards.marker} reference FASTA"
@@ -12,15 +13,11 @@ rule silva_decompress:
         marker="SSU|LSU"
 
     input:
-        archive=(
-            f"{SILVA_DIR}/{{marker}}/fasta/"
-            f"SILVA_{SILVA_VERSION}_{{marker}}Ref_NR99_tax_silva_trunc.fasta.gz"
-        )
+        archive=f"{SILVA_DIR}/{{marker}}/fasta/SILVA_{SILVA_VERSION}_{{marker}}Ref_NR99_tax_silva_trunc.fasta.gz"
 
     output:
         fasta=ensure(
-            f"{SILVA_DIR}/{{marker}}/fasta/"
-            f"SILVA_{SILVA_VERSION}_{{marker}}Ref_NR99_tax_silva_trunc.fasta",
+            f"{SILVA_DIR}/{{marker}}/fasta/SILVA_{SILVA_VERSION}_{{marker}}Ref_NR99_tax_silva_trunc.fasta",
             non_empty=True,
         )
 
@@ -46,6 +43,7 @@ rule silva_decompress:
 ################################################################################
 # EXTRACT SILVA SSU DOMAIN AND CONVERT RNA TO DNA
 ################################################################################
+
 rule silva_domain:
     message:
         "[SILVA] Extract {wildcards.domain} SSU sequences and convert to DNA"
@@ -57,10 +55,7 @@ rule silva_domain:
         domain="bacteria|archaea"
 
     input:
-        fasta=(
-            f"{SILVA_DIR}/SSU/fasta/"
-            f"SILVA_{SILVA_VERSION}_SSURef_NR99_tax_silva_trunc.fasta"
-        )
+        fasta=f"{SILVA_DIR}/SSU/fasta/SILVA_{SILVA_VERSION}_SSURef_NR99_tax_silva_trunc.fasta"
 
     output:
         fasta=ensure(

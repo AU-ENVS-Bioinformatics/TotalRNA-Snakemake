@@ -1,6 +1,8 @@
 name: silva_postprocess
 channels:
   - conda-forge
+  - nodefaults
 dependencies:
   - gzip
   - gawk
+  - sed

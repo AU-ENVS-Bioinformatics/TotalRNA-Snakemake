@@ -4,7 +4,7 @@ database_root: /data_2/rasmus/db_dev/TotalRNA #/data_2/Databases/TotalRNA
 # Enable individual database modules.
 modules:
   contaminants: true
-  silva: false
+  silva: true
   pr2: false
   unite: false
   rfam: false

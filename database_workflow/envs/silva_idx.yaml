@@ -1,0 +1,8 @@
+name: sortmerna_idx
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - sortmerna==5.0.0
+  - coreutils
+  - findutils

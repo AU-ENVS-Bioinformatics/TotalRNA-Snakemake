@@ -1,6 +1,7 @@
 ################################################################################
 # DOWNLOAD SILVA REFERENCE FASTA
 ################################################################################
+
 rule silva_fasta:
     message:
         "[SILVA] Download and verify {wildcards.marker} reference FASTA"
@@ -12,9 +13,7 @@ rule silva_fasta:
         marker="SSU|LSU"
 
     output:
-        fasta=(
-            f"{SILVA_DIR}/{{marker}}/fasta/SILVA_{SILVA_VERSION}_{{marker}}Ref_NR99_tax_silva_trunc.fasta.gz"
-        )
+        fasta=f"{SILVA_DIR}/{{marker}}/fasta/SILVA_{SILVA_VERSION}_{{marker}}Ref_NR99_tax_silva_trunc.fasta.gz"
 
     params:
         script=str(DATABASE_SCRIPTS_DIR / "silva_download.py"),
@@ -47,6 +46,7 @@ rule silva_fasta:
 ################################################################################
 # DOWNLOAD SILVA KRAKEN2 DATABASE
 ################################################################################
+
 rule silva_kraken:
     message:
         "[SILVA] Download and verify Kraken2 SSU database"
