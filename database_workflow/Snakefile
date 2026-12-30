@@ -22,6 +22,11 @@ from targets.unite import (
     unite_outputs,
 )
 
+from targets.pr2 import (
+    pr2_outputs,
+    pr2_version,
+)
+
 ################################################################################
 # MAIN CONFIGURATION
 ################################################################################
@@ -239,6 +244,34 @@ if MODULES.get("unite", False):
         include: "rules/unite_download.smk"
 
         FINAL_TARGETS += UNITE_TARGETS
+
+################################################################################
+# PR2 DATABASE
+################################################################################
+
+if MODULES.get("pr2", False):
+
+    load_module_config("pr2")
+
+    # Resolve automatic or explicitly selected database version.
+    PR2_VERSION = pr2_version(config)
+
+    # Pin the resolved version for the current workflow execution.
+    config["pr2"]["version"] = PR2_VERSION
+
+    PR2_DIR = DATABASE_ROOT / "PR2" / PR2_VERSION
+
+    PR2_TARGETS = pr2_outputs(
+        database_root=DATABASE_ROOT,
+        config=config,
+    )
+
+    print(f"[PR2] Version: {PR2_VERSION}")
+    print(f"[PR2] Directory: {PR2_DIR}")
+
+    include: "rules/pr2_download.smk"
+
+    FINAL_TARGETS += PR2_TARGETS
 
 ################################################################################
 # BLAST DATABASES

@@ -5,7 +5,7 @@ database_root: /data_2/rasmus/db_dev/TotalRNA #/data_2/Databases/TotalRNA
 modules:
   contaminants: true
   silva: true
-  pr2: false
+  pr2: true
   unite: true
   rfam: false
   pfam: false

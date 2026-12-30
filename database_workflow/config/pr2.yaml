@@ -1,0 +1,7 @@
+######################################################
+##### PR2 reference database                     #####
+######################################################
+
+pr2:
+
+  version: null #"latest" "5.1.1" - null infers the latest version available
