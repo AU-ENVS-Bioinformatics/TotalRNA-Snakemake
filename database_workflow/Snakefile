@@ -253,10 +253,8 @@ if MODULES.get("pr2", False):
 
     load_module_config("pr2")
 
-    # Resolve automatic or explicitly selected database version.
     PR2_VERSION = pr2_version(config)
 
-    # Pin the resolved version for the current workflow execution.
     config["pr2"]["version"] = PR2_VERSION
 
     PR2_DIR = DATABASE_ROOT / "PR2" / PR2_VERSION
@@ -270,6 +268,12 @@ if MODULES.get("pr2", False):
     print(f"[PR2] Directory: {PR2_DIR}")
 
     include: "rules/pr2_download.smk"
+
+    if config["pr2"].get("kraken", {}).get("enabled", False):
+
+        PR2_DB = PR2_DIR / "SSU" / "kraken" / "2.1.6"
+
+        include: "rules/custom_kraken_pr2.smk"
 
     FINAL_TARGETS += PR2_TARGETS
 

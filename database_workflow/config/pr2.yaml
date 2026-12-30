@@ -4,4 +4,23 @@
 
 pr2:
 
-  version: null #"latest" "5.1.1" - null infers the latest version available
+  # Set to null or latest to discover the latest GitHub release.
+  version: "5.1.1"
+
+  # Custom PR2 taxonomy.
+  taxonomy:
+    first_taxid: 10000000
+
+  # Custom Kraken2 database.
+  kraken:
+    enabled: true
+    threads: 8
+    masking: false
+    kmer_len: 35
+    minimizer_len: 31
+
+  # Bracken abundance estimation databases.
+  bracken:
+    enabled: true
+    threads: 8
+    read_lengths: [50, 75, 100, 150, 200, 250]
