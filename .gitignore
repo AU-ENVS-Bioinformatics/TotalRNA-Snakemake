@@ -1,3 +1,4 @@
 .snakemake/
 __pycache__/
 *.pyc
+/dataset/
