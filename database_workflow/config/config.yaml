@@ -6,7 +6,7 @@ modules:
   contaminants: true
   silva: true
   pr2: false
-  unite: false
+  unite: true
   rfam: false
   pfam: false
   eggnog: false

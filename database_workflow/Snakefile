@@ -17,6 +17,10 @@ from targets.silva import (
     sortmerna_targets,
 )
 
+from targets.unite import (
+    unite_directory,
+    unite_outputs,
+)
 
 ################################################################################
 # MAIN CONFIGURATION
@@ -63,7 +67,6 @@ MODULE_CONFIG_FILES = config.get(
 print(f"[CONFIG] Main configuration: {MAIN_CONFIG_PATH}")
 print(f"[CONFIG] Database root: {DATABASE_ROOT}")
 
-
 ################################################################################
 # MODULE CONFIGURATION
 ################################################################################
@@ -97,13 +100,11 @@ def load_module_config(module_name: str) -> None:
 
     print(f"[CONFIG] Loaded {module_name} config: {path}")
 
-
 ################################################################################
 # DATABASE TARGETS
 ################################################################################
 
 FINAL_TARGETS: List[str] = []
-
 
 ################################################################################
 # CONTAMINATION DATABASE
@@ -137,7 +138,6 @@ if MODULES.get("contaminants", False):
         database_root=DATABASE_ROOT,
         config=config,
     )
-
 
 ################################################################################
 # SILVA DATABASE
@@ -174,10 +174,10 @@ if MODULES.get("silva", False):
     print(f"[SILVA] Kraken targets: {SILVA_KRAKEN_TARGETS}")
     print(f"[SILVA] Combined FASTA: {config['silva']['concat']}")
     print(f"[SILVA] SortMeRNA 5.0.0 indexes: {SILVA_SORTMERNA_TARGETS}")
-
+    print(f"[SILVA] BLAST database: {config['silva']['blastdb']}")
+    
     include: "rules/silva_download.smk"
     include: "rules/silva_postprocess.smk"
-    include: "rules/blastdb.smk"
 
     if config["silva"]["concat"]:
 
@@ -192,6 +192,61 @@ if MODULES.get("silva", False):
         config=config,
     )
 
+################################################################################
+# UNITE DATABASE
+################################################################################
+
+if MODULES.get("unite", False):
+
+    load_module_config("unite")
+
+    UNITE_VERSION = config["unite"]["version"]
+
+    UNITE_RELEASE = config["unite"].get("release")
+
+    UNITE_DIR = unite_directory(
+        database_root=DATABASE_ROOT,
+        config=config,
+    )
+
+    UNITE_TARGETS = unite_outputs(
+        database_root=DATABASE_ROOT,
+        config=config,
+    )
+
+    print(f"[UNITE] Directory: {UNITE_DIR}")
+    print(f"[UNITE] Release: {UNITE_RELEASE or 'latest within version at download time'}")
+    print(f"[UNITE] Version: {UNITE_VERSION}")
+    print(f"[UNITE] References: {config['unite']['references']}")
+    print(f"[UNITE] BLAST database: {config['unite']['blastdb']}")
+    
+    if UNITE_TARGETS:
+
+        UNITE_SCRIPT = (
+            DATABASE_WORKFLOW_DIR.parent
+            / "workflow"
+            / "scripts"
+            / "unite_download.py"
+        )
+
+        if not UNITE_SCRIPT.is_file():
+
+            UNITE_SCRIPT = (
+                DATABASE_SCRIPTS_DIR
+                / "unite_download.py"
+            )
+
+        include: "rules/unite_download.smk"
+
+        FINAL_TARGETS += UNITE_TARGETS
+
+################################################################################
+# BLAST DATABASES
+################################################################################
+
+if MODULES.get("silva", False) or MODULES.get("unite", False):
+
+    include: "rules/blastdb.smk"
 
 ################################################################################
 # FINAL WORKFLOW TARGETS

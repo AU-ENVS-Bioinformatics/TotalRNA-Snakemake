@@ -1,0 +1,16 @@
+######################################################
+##### UNITE fungal ITS reference database        #####
+######################################################
+
+unite:
+
+  version: "10.2" #e.g. 10.0
+
+  # Automatically select the newest release within the requested version, or specify DD.MM.YYYY. e.g. 19.02.2025
+  release: null
+
+  references:
+    fungi: true
+
+  # Create nucleotide BLAST database for ITS taxonomy.
+  blastdb: true
