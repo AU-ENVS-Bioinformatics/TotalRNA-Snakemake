@@ -93,3 +93,52 @@ rule silva_domain:
             }}
         ' {input.fasta:q} > {output.fasta:q} 2> {log.stdout:q}
         """
+
+################################################################################
+# EXTRACT SILVA KRAKEN2 AND BRACKEN DATABASE
+################################################################################
+
+rule silva_kraken_extract:
+    message:
+        "[SILVA] Extract prebuilt Kraken2 and Bracken database"
+
+    conda:
+        str(DATABASE_ENVS_DIR / "download.yaml")
+
+    input:
+        archive=f"{SILVA_DIR}/SSU/kraken/{SILVA_KRAKEN_VERSION}/SILVA_{SILVA_VERSION.replace('.', '_')}_k2db.tgz"
+
+    output:
+        hash=f"{SILVA_DIR}/SSU/kraken/{SILVA_KRAKEN_VERSION}/hash.k2d",
+        opts=f"{SILVA_DIR}/SSU/kraken/{SILVA_KRAKEN_VERSION}/opts.k2d",
+        taxo=f"{SILVA_DIR}/SSU/kraken/{SILVA_KRAKEN_VERSION}/taxo.k2d",
+        inspect=f"{SILVA_DIR}/SSU/kraken/{SILVA_KRAKEN_VERSION}/kraken2_inspect.txt",
+        seqid=f"{SILVA_DIR}/SSU/kraken/{SILVA_KRAKEN_VERSION}/seqid2taxid.map",
+        readme=f"{SILVA_DIR}/SSU/kraken/{SILVA_KRAKEN_VERSION}/README",
+        bracken=expand(
+            f"{SILVA_DIR}/SSU/kraken/{SILVA_KRAKEN_VERSION}/database{{length}}mers.kmer_distrib",
+            length=[50, 75, 100, 150, 200, 250],
+        )
+
+    params:
+        outdir=f"{SILVA_DIR}/SSU/kraken/{SILVA_KRAKEN_VERSION}"
+
+    log:
+        stdout=f"{SILVA_DIR}/logs/SSU_kraken_{SILVA_KRAKEN_VERSION}_extract.log"
+
+    benchmark:
+        f"{SILVA_DIR}/benchmarks/SSU_kraken_{SILVA_KRAKEN_VERSION}_extract.benchmark.tsv"
+
+    threads:
+        1
+
+    shell:
+        r"""
+        set -euo pipefail
+
+        tar -xzf {input.archive:q} \
+            --strip-components=1 \
+            --touch \
+            -C {params.outdir:q} \
+            > {log.stdout:q} 2>&1
+        """
